@@ -78,7 +78,6 @@
 	position: absolute;
 	left: 0px;
 	opacity: .8;
-	/* color: fuchsia; */
 }
 
 .swf-spin {
@@ -442,7 +441,7 @@ z-index: 9999;
 	font-size: 15px;
 	display: block;
 }
-#loading-wrapper i.swf-1_logo {
+#loading-wrapper i.swf-1_logo, #loading-wrapper i.sw-ic-logo {
 	font-size: 3rem;
 	display: block;
 	margin-bottom: 3rem;

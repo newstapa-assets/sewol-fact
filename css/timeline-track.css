@@ -1,4 +1,3 @@
-/* 시청각 타임라인 트랙 (js/timeline-track.js) */
 .tt {
 	--tt-surface: #fff;
 	--tt-surface-2: #f5f6f8;
@@ -8,13 +7,11 @@
 	--tt-text: #343a40;
 	--tt-muted: #6b727b;
 	--tt-now: #f44336;
-	/* 리본은 어떤 상태에서도 노랑 계열만 쓴다. 빨간색 금지 */
 	--tt-issue: #e0b400;
 	--tt-issue-on: #b98d00;
 	--tt-label-w: 184px;
 	--tt-row: 17px;
 	--tt-font: 12px;
-	/* 묶음 색: 이 순서로 이웃할 때 색각 이상에서도 구분되는 조합이다. 순서를 바꾸면 다시 검증할 것 */
 	--tt-passenger: #f47230;
 	--tt-blackbox: #00b894;
 	--tt-scene: #f2a600;
@@ -42,7 +39,6 @@ html[data-theme="dark"] .tt {
 	--tt-radio: #0aac23;
 	--tt-command: #9887ef;
 }
-/* 행이 적은 파트는 넉넉하게 */
 .tt-premiere, .tt-deuxieme { --tt-row: 30px; --tt-font: 13px; }
 
 .tt-c-passenger { --tt-c: var(--tt-passenger); }
@@ -53,7 +49,6 @@ html[data-theme="dark"] .tt {
 .tt-c-command { --tt-c: var(--tt-command); }
 .tt-c-etc { --tt-c: var(--tt-muted); }
 
-/* ---------- 재생바 + 눈금자: 아래로 내려도 화면 위에 남는다 ---------- */
 .tt-head {
 	position: sticky;
 	top: 0;
@@ -82,8 +77,9 @@ html[data-theme="dark"] .tt {
 	font-size: 20px;
 	cursor: pointer;
 }
-.tt-play .swf-icons { line-height: 1; }
-.tt-spin { color: #00a8ab; font-size: 18px; }
+.tt-play i, .tt-spin { line-height: 1; }
+.tt-play svg, .tt-spin svg, .tt-spin i { display: block; }
+.tt-spin { display: inline-block; color: #00a8ab; font-size: 18px; }
 .tt-spin[hidden] { display: none; }
 .tt-clock {
 	font-family: 'Roboto Mono', monospace;
@@ -139,7 +135,6 @@ html[data-theme="dark"] .tt {
 .tt-tick.is-first { transform: none; }
 .tt-tick.is-last { transform: translateX(-100%); }
 
-/* ---------- 행 ---------- */
 .tt-body {
 	position: relative;
 	display: grid;
@@ -201,7 +196,6 @@ html[data-theme="dark"] .tt {
 .tt-group[aria-expanded="false"] .tt-chevron { margin-bottom: 0; transform: rotate(-45deg); }
 .tt-group-count { margin-left: auto; color: var(--tt-muted); font-weight: 400; }
 
-/* ---------- 막대 ---------- */
 .tt-bar, .tt-sum {
 	position: absolute;
 	top: 2px;
@@ -211,7 +205,6 @@ html[data-theme="dark"] .tt {
 	border: 0;
 	border-radius: 2px;
 	background: var(--tt-c);
-	/* 붙어 있는 막대 사이에 틈을 둔다 */
 	box-shadow: 1px 0 0 var(--tt-surface);
 	opacity: .78;
 }
@@ -227,7 +220,6 @@ html[data-theme="dark"] .tt {
 .tt-sum { display: none; opacity: .45; box-shadow: none; }
 .tt-lane-group.is-closed .tt-sum { display: block; }
 
-/* 빨간 현재선(4)보다 위에 두어 선이 리본을 물들이지 않게 한다 */
 .tt-lane-issue { z-index: 5; }
 .tt-issue {
 	position: absolute;
@@ -240,16 +232,15 @@ html[data-theme="dark"] .tt {
 	color: var(--tt-issue);
 	cursor: pointer;
 }
-.tt-issue::before {
-	content: "\f103";
+.tt-issue svg {
 	display: block;
-	font-family: 'swf-icons';
+	margin: 0 auto;
+	overflow: visible;
 	font-size: 17px;
-	line-height: 1;
-	-webkit-font-smoothing: antialiased;
-	/* 바탕색 테두리: 빨간 현재선이 리본 구멍으로 비치거나 리본에 붙지 않게 한다 */
-	text-shadow: 1.5px 0 var(--tt-surface), -1.5px 0 var(--tt-surface), 0 1.5px var(--tt-surface), 0 -1.5px var(--tt-surface),
-		1px 1px var(--tt-surface), -1px 1px var(--tt-surface), 1px -1px var(--tt-surface), -1px -1px var(--tt-surface);
+	stroke: var(--tt-surface);
+	stroke-width: 176;
+	stroke-linejoin: round;
+	paint-order: stroke;
 }
 .tt-issue.is-hover, .tt-issue:focus-visible {
 	z-index: 1;
@@ -259,7 +250,6 @@ html[data-theme="dark"] .tt {
 }
 .tt-issue:focus-visible { border-radius: 3px; outline: 2px solid var(--tt-text); }
 
-/* ---------- 눈금선, 현재선 ---------- */
 .tt-grid { position: absolute; inset: 0; pointer-events: none; }
 .tt-line { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--tt-line); }
 .tt-line.is-hour { background: var(--tt-line-hour); }
@@ -306,7 +296,6 @@ html[data-theme="dark"] .tt {
 .tt-tip[hidden] { display: none; }
 .tt-tip b { display: block; font-family: 'Roboto Mono', monospace; font-weight: 600; }
 
-/* ---------- 지도와 영상 작게 띄우기: 행을 내려 보는 동안에도 둘 다 보이게 ---------- */
 :root {
 	--dock-h: 216px;
 	--dock-map-w: 192px;
@@ -372,13 +361,11 @@ html[data-theme="dark"] .sw-map.is-docked { background: var(--sw-surface); }
 	font-size: 14px;
 }
 .sw-notice[hidden] { display: none; }
-/* 지도 위 위도·경도. 지도가 좁으면 속도계와 겹치므로 그 위로 올린다 */
 .sw-coord {
 	position: absolute;
 	bottom: 0;
 	left: 10px;
 }
-/* 다크 모드에서도 지도 바탕은 흰색이라, 밝은 글씨 대신 어두운 글씨를 쓴다 */
 html[data-theme="dark"] .sw-coord {
 	padding: 0 4px;
 	border-radius: 4px;
@@ -393,7 +380,6 @@ html[data-theme="dark"] .sw-coord:has(#currentLatitudeDMS:empty) { background: n
 		line-height: 1.4;
 	}
 }
-/* 지도가 더 좁으면 위도·경도는 왼쪽 아래에 작게, 속도계는 오른쪽 아래에 줄여서 둔다 */
 @media (max-width: 1099.98px) {
 	.sw-coord { bottom: 6px; left: 6px; font-size: 11px; }
 	.sw-gauge { right: -24px; bottom: -26px; transform: scale(.6); transform-origin: right bottom; }
@@ -403,12 +389,10 @@ html[data-theme="dark"] .sw-coord:has(#currentLatitudeDMS:empty) { background: n
 	.sw-coord { font-size: 10px; }
 	.sw-gauge { right: -20px; bottom: -22px; transform: scale(.5); }
 }
-/* 창이 좁으면 작은 창도 더 작게 */
 @media (max-width: 899.98px) {
 	:root { --dock-h: 126px; --dock-map-w: 112px; --dock-video-w: 224px; --dock-right: 76px; }
 	.sw-map.is-docked .sw-coord, .sw-map.is-docked .sw-gauge { display: none; }
 }
-/* 모바일 배치(css/timeline-mobile.css)에서만 쓰는 조각 */
 .tl-tabs, .tl-issues, .sw-date, .sw-speed, .sw-video-back { display: none; }
 @media (prefers-reduced-motion: no-preference) {
 	.tt-issue { transition: transform .12s; }

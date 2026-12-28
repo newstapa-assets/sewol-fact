@@ -1,7 +1,3 @@
-/* 시청각 타임라인: 휴대전화·세로 태블릿·아주 좁은 창의 배치.
-   적용 조건은 views/pages/timeline-v2.ejs 의 <link media> 하나로 정하고, js/timeline-v2.js 도 그 값을 읽어 쓴다.
-   감싸는 상자를 display: contents 로 풀어 모든 조각을 main 바로 아래에 세로로 놓는다.
-   그래야 영상과 재생 줄이 페이지 끝까지 화면 위에 붙어 있는다(sticky 는 부모 상자를 벗어나지 못한다). */
 :root {
 	--m-video-h: min(56.25vw, 44vh);
 	--m-bar-h: 48px;
@@ -10,7 +6,6 @@
 	--m-top-h: 64px;
 }
 @supports (height: 1svh) {
-	/* 주소창이 접힐 때 영상 크기가 흔들리지 않게 한다 */
 	:root { --m-video-h: min(56.25vw, 44svh); }
 }
 .container, .container-lg, .container-md, .container-sm, .container-xl, .container-xxl { max-width: 100%; }
@@ -42,7 +37,6 @@
 	min-width: 0;
 }
 
-/* ---------- 첫 화면 ---------- */
 .new-header {
 	height: calc(46vh - var(--m-top-h));
 	min-height: 240px;
@@ -50,17 +44,13 @@
 }
 .new-header video { display: none; }
 .new-header .display-3 { padding: 0 10px; font-size: 1.55rem; line-height: 1.5; word-break: keep-all; }
-/* 세월호 로고는 바로 위 상단 바에 있다 */
-.logo-wrap .swf-1_logo { display: none; }
+.logo-wrap .swf-1_logo, .logo-wrap .sw-ic-logo { display: none; }
 .logo-wrap i { font-size: 26px; }
 
-/* ---------- 상단 바: /QF, /archive 와 같은 것(views/partials/site-header.ejs) ---------- */
 .sw-topbar { display: block; }
-/* 펼친 메뉴와 화면 모드 목록이 영상(1020)에 가리지 않게 한다 */
 .sw-topbar .navbar { z-index: 1031; }
 html:not([data-theme="dark"]) .sw-topbar .navbar-nav .nav-link:not(.active) { color: #1e2022; }
 
-/* ---------- 파트 탭과 설명 단추 ---------- */
 #partNav { padding: 0; }
 #partNav > .container { max-width: 100%; padding: 0; }
 #partNav .sw-nav-wrap .navbar-collapse, #partNav .themeToggle { display: none !important; }
@@ -105,9 +95,16 @@ html:not([data-theme="dark"]) .sw-topbar .navbar-nav .nav-link:not(.active) { co
 }
 #partNav .navbar-nav > .badge { box-shadow: inset 1px 0 0 var(--sw-border, #ddd); }
 #partNav .navbar-nav .badge i { margin: 0; font-size: 14px; }
-#partNav .navbar-nav > .badge::before { content: "\f431"; font-family: "bootstrap-icons"; font-size: 14px; font-weight: 400; }
+#partNav .navbar-nav > .badge::before {
+	--info: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath d=%27M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z%27/%3E%3Cpath d=%27m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z%27/%3E%3C/svg%3E');
+	content: "";
+	width: 14px;
+	height: 14px;
+	background: currentColor;
+	-webkit-mask: var(--info) 0 0 / 100% 100% no-repeat;
+	mask: var(--info) 0 0 / 100% 100% no-repeat;
+}
 
-/* ---------- 영상: 화면 위에 붙어 있는다 ---------- */
 .videoPlayer0Wrap {
 	position: sticky;
 	top: 0;
@@ -119,7 +116,6 @@ html:not([data-theme="dark"]) .sw-topbar .navbar-nav .nav-link:not(.active) { co
 .sw-video, .sw-video .plyr, .sw-video .plyr__video-wrapper { height: 100%; }
 .sw-video .plyr { min-width: 0; }
 .sw-video .plyr__video-wrapper { aspect-ratio: auto; }
-/* 소스 영상이 열리면 그쪽이 화면을 채우고, 본영상은 왼쪽 위 작은 창으로 줄어든다 */
 .minioWrapChild {
 	top: 0;
 	left: 0;
@@ -141,7 +137,6 @@ html:not([data-theme="dark"]) .sw-topbar .navbar-nav .nav-link:not(.active) { co
 	border-radius: 6px;
 	box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .85), 0 3px 12px rgba(0, 0, 0, .5);
 }
-/* 작은 창 위의 투명 단추: 누르면 본영상으로 돌아간다 */
 .sw-video.has-sub .sw-video-back {
 	position: absolute;
 	top: 8px;
@@ -182,7 +177,6 @@ html:not([data-theme="dark"]) .sw-topbar .navbar-nav .nav-link:not(.active) { co
 	white-space: nowrap;
 }
 
-/* ---------- 재생 줄: 영상 바로 아래 한 줄 ---------- */
 .tt-corner, .tt-seek {
 	position: sticky;
 	top: var(--m-video-h);
@@ -195,7 +189,6 @@ html:not([data-theme="dark"]) .sw-topbar .navbar-nav .nav-link:not(.active) { co
 .tt-corner { flex: 0 0 136px; gap: 2px; padding-left: 4px; }
 .tt-seek { flex: 0 0 calc(100% - 136px); padding: 0 18px 0 10px; }
 .tt-seek .noUi-handle { right: -15px !important; width: 30px !important; height: 28px !important; }
-/* 손잡이 둘레를 넓게 잡을 수 있게 한다 */
 .tt-seek .noUi-touch-area { position: absolute; inset: -10px -12px; width: auto; height: auto; }
 .tt-play { flex: none; width: 44px; height: 44px; }
 .tt-clock { visibility: visible; font-size: 16px; }
@@ -207,7 +200,6 @@ html:not([data-theme="dark"]) .sw-topbar .navbar-nav .nav-link:not(.active) { co
 }
 .tt-corner:has(.tt-spin:not([hidden])) .tt-play i { opacity: 0; }
 
-/* ---------- 지도와 위치: 왼쪽 지도, 오른쪽 글자 ---------- */
 .animationWrap { height: auto; }
 .sw-map { height: auto; aspect-ratio: 577 / 288; max-height: 260px; width: 100%; overflow: hidden; background: #fff; }
 html[data-theme="dark"] .sw-map { background: var(--sw-surface); }
@@ -230,7 +222,6 @@ html[data-theme="dark"] .sw-map { background: var(--sw-surface); }
 .sw-coord .sw-speed { color: #d9531e; font-size: 17px; font-weight: 700; }
 html[data-theme="dark"] .sw-coord .sw-speed { color: #ff8a5c; }
 .aisSignalNotice {
-	/* 좌표 네 줄(가운데 정렬) 바로 아래 */
 	top: calc(50% + 48px);
 	left: calc(44.5% + var(--m-pad));
 	transform: none;
@@ -238,7 +229,6 @@ html[data-theme="dark"] .sw-coord .sw-speed { color: #ff8a5c; }
 	font-size: 14px;
 }
 
-/* ---------- 보기 전환 ---------- */
 .tl-tabs {
 	display: flex;
 	background: var(--tt-surface);
@@ -258,7 +248,6 @@ html[data-theme="dark"] .sw-coord .sw-speed { color: #ff8a5c; }
 .tl-tabs button b { margin-left: 2px; font-weight: 400; }
 .tl-tabs button[aria-selected="true"] { border-bottom-color: var(--tt-issue); color: var(--tt-text); }
 
-/* ---------- 기록 트랙: 행 이름을 막대 위에 얹어 폭을 다 쓴다 ---------- */
 .tt, .tt-premiere, .tt-deuxieme { --tt-row: 52px; --tt-font: 12px; }
 .tt-ruler {
 	position: sticky;
@@ -284,7 +273,6 @@ html[data-theme="dark"] .sw-coord .sw-speed { color: #ff8a5c; }
 .tt-bar, .tt-premiere .tt-bar, .tt-deuxieme .tt-bar { top: 24px; bottom: 6px; min-width: 6px; border-radius: 3px; }
 .tt-sum { top: 29px; bottom: 6px; }
 
-/* 확대 단추: 트랙을 보는 동안 아래에 떠 있는다 */
 .tt-tools {
 	position: fixed;
 	bottom: calc(16px + env(safe-area-inset-bottom));
@@ -314,7 +302,6 @@ html[data-theme="dark"] .sw-coord .sw-speed { color: #ff8a5c; }
 .tt:not(.is-near) .tt-tools, .tt:not(.is-near) .tt-back { display: none; }
 .tt-tip { max-width: calc(100vw - 16px); }
 
-/* ---------- 사건 목록 ---------- */
 .tt[data-tab="issue"] .tt-body, .tt[data-tab="issue"] .tt-ruler, .tt[data-tab="issue"] .tt-tools { display: none; }
 .tt[data-tab="issue"] .tl-issues { display: block; }
 .tl-issues { margin: 0; padding: 0; list-style: none; background: var(--tt-surface); }
@@ -336,21 +323,12 @@ html[data-theme="dark"] .sw-coord .sw-speed { color: #ff8a5c; }
 	word-break: keep-all;
 	overflow-wrap: anywhere;
 }
-.tl-issues button::before {
-	content: "\f103";
-	color: var(--tt-issue);
-	font-family: 'swf-icons';
-	font-size: 16px;
-	line-height: 1;
-	-webkit-font-smoothing: antialiased;
-}
+.tl-issues button svg { color: var(--tt-issue); font-size: 16px; }
 .tl-issues time { color: var(--tt-muted); font-family: 'Roboto Mono', monospace; font-size: 13px; }
-/* 지금 시각의 사건도 노랑 계열로만 표시한다 */
 .tl-issues li[aria-current] { box-shadow: inset 4px 0 0 var(--tt-issue); background: rgba(224, 180, 0, .14); }
 .tl-issues li[aria-current] button { font-weight: 600; }
 .tl-issues li[aria-current] time { color: var(--tt-text); }
 
-/* ---------- 창·안내문 ---------- */
 #loading-wrapper div { font-size: 2.2rem; }
 #loading-wrapper h2 { padding: 0 16px; font-size: 1.15rem; line-height: 1.6; word-break: keep-all; }
 .part3Notice div { padding: 0 18px; font-size: 1rem !important; line-height: 1.7; }
@@ -363,7 +341,6 @@ html[data-theme="dark"] .sw-coord .sw-speed { color: #ff8a5c; }
 .sw-guide-m li { font-size: 1rem; }
 .sw-notice { bottom: calc(76px + env(safe-area-inset-bottom)); width: max-content; max-width: calc(100vw - 32px); }
 
-/* ---------- 가로로 든 휴대전화: 영상이 첫 화면을 채우고, 내리면 재생 줄만 남는다 ---------- */
 @media (orientation: landscape) and (max-height: 500px) {
 	:root { --m-video-h: calc(100vh - var(--m-bar-h)); }
 	.videoPlayer0Wrap { position: relative; }

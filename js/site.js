@@ -1,6 +1,4 @@
-// 사이트 공통 스크립트 (archive, QF, 타임라인에서 페이지 스크립트보다 먼저 읽는다)
 
-// '맨 위로' 버튼: 700px 넘게 내리면 나타나고, 누르면 맨 위로 부드럽게 이동
 (function () {
 	var btn = document.querySelector('.sw-go-to');
 	if (!btn) return;

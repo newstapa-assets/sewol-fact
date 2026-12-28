@@ -1,13 +1,9 @@
-// 시청각 타임라인 페이지: 재생바 · 본영상(YouTube) · 소스 영상 · 지도 · 트랙(js/timeline-track.js)을 한 시각에 맞춘다.
-// 시각은 모두 epoch ms 이고 화면에는 한국 시간으로 보여준다. 정적 파일 기준 URL 은 서버가 <head> 에서 넣는다.
 var SEWOL_ASSET_BASE = window.SEWOL_ASSET_BASE || "";
 
-// ---------- plyr.js(수정본)가 재생 중 1초마다 값을 쓰고 아래 두 함수를 부른다 ----------
 var globalCurrentProvider = "", globalCurrentTime = 0, globalCurrentTime2 = 0, globalCurrentPlayTime = 0,
 	globalVideoDuration = 0, globalCurrentPlayPercent = 0, globalCurrentRemainingPlayTime = 0;
 var asyncCallBetweenSliderAndPlyr = function () {}, asyncCallBetweenSliderAndPlyr2 = function () {};
 
-// 주요 사건 (한국 시간)
 const ISSUES = [
 	['2014-04-15 17:30:00', '단원고 수학여행단, 인천항 여객터미널 도착'],
 	['2014-04-15 19:20:00', '단원고 수학여행단, 세월호 탑승'],
@@ -75,7 +71,6 @@ const ISSUES = [
 	'use strict';
 
 	const at = (s) => Date.parse(s.replace(' ', 'T') + '+09:00');
-	// spanMin: 처음에 한 화면에 보여줄 길이(분). 없으면 전체. mobileSpanMin: 휴대전화에서
 	const PARTS = {
 		premiere: { start: at('2014-04-15 17:30:00'), end: at('2014-04-15 21:04:00'), mobileSpanMin: 60 },
 		deuxieme: { start: at('2014-04-15 21:04:00'), end: at('2014-04-16 08:48:00'), spanMin: 180, mobileSpanMin: 120 },
@@ -83,7 +78,6 @@ const ISSUES = [
 	};
 	const stage = document.body.dataset.part;
 	const { start, end, spanMin, mobileSpanMin } = PARTS[stage];
-	// 휴대전화 배치인지. 조건은 css/timeline-mobile.css 를 부르는 <link> 의 media 하나로만 정한다
 	const mobile = window.matchMedia(document.getElementById('timeline-mobile-css').media);
 	const AIS_LOST = at('2014-04-16 10:13:06');
 	const clamp = (ms) => Math.min(Math.max(ms, start), end);
@@ -104,12 +98,11 @@ const ISSUES = [
 	const poster = () => document.querySelector('.mainBackgroundVideo .plyr__poster');
 
 	let nowMs = start;
-	let status = 'NEW';        // NEW | PLAY | PAUSE | SLIDE(재생바를 끄는 중)
-	let startedOnce = false;   // 본영상을 한 번이라도 재생하거나 이동했는지
-	let seekTarget = null;     // 본영상이 이 시각에 닿을 때까지 이전 위치에서 온 시각은 무시한다
+	let status = 'NEW';
+	let startedOnce = false;
+	let seekTarget = null;
 	let seekUntil = 0;
 
-	// ---------- 화면 갱신: 한 프레임에 한 번만 ----------
 	let frame = 0;
 	function showTime(ms, fromSlider) {
 		nowMs = clamp(ms);
@@ -124,10 +117,9 @@ const ISSUES = [
 		markIssue();
 	}
 
-	// ---------- 날짜 · 시계 ----------
 	const two = (n) => String(n).padStart(2, '0');
 	const shown = {};
-	const dateText = document.querySelector('.sw-date'), speedText = document.querySelector('.sw-speed'); // 모바일 배치에서만 보인다
+	const dateText = document.querySelector('.sw-date'), speedText = document.querySelector('.sw-speed');
 	function drawClock() {
 		const t = SewolTrack.kst(nowMs);
 		[['Day', t.D], ['Hour', t.h], ['Min', t.m], ['Seconds', t.s]].forEach(([name, n]) => {
@@ -141,7 +133,6 @@ const ISSUES = [
 		dateText.textContent = '2014년 ' + t.M + '월 ' + t.D + '일';
 	}
 
-	// ---------- 위치 · 속도계 (AIS). 신호가 없는 초에는 바로 앞 값을 쓴다 ----------
 	const positions = locationData[0], positionKeys = Object.keys(positions).map(Number).sort((a, b) => a - b);
 	function positionAt(ms) {
 		const t = SewolTrack.kst(ms);
@@ -166,7 +157,6 @@ const ISSUES = [
 		speedText.textContent = p ? '시속 ' + (p.SOG * 1.852).toFixed(1) + 'km' : '';
 	}
 
-	// 속도계 (km/h, 0~50)
 	const SPEED_MAX = 50, SPEED_LIMIT = 32.15551295492;
 	function gaugePoint(r, v) {
 		const a = Math.PI * (1 - Math.min(Math.max(v, 0), SPEED_MAX) / SPEED_MAX);
@@ -198,8 +188,6 @@ const ISSUES = [
 		wrap.querySelector('.speedNumber').textContent = (value ? value.toFixed(2) : '0') + 'km';
 	}
 
-	// ---------- 지도 애니메이션 (Lottie, 초당 24프레임) ----------
-	// from: 이 시각부터 쓰는 파일. fixed: 멈춘 채 보여줄 프레임. runs: 재생 중에는 스스로 흘러간다
 	const MAPS = {
 		premiere: [
 			{ file: 'map_part1_1', from: start, fixed: 24 },
@@ -213,19 +201,17 @@ const ISSUES = [
 		],
 		troisieme: [{ file: 'map_part3', from: start, zero: 0 }],
 	}[stage];
-	// 플레이어가 그림을 처음 그릴 때의 px 크기로 고정하므로, 작게 띄우거나 창 크기가 바뀌어도 상자에 맞게 한다
 	mapPlayer.updateComplete.then(() => {
 		const css = new CSSStyleSheet();
 		css.replaceSync('.animation.controls { height: 100% } .animation svg { width: 100% !important; height: 100% !important }');
 		mapPlayer.shadowRoot.adoptedStyleSheets = [...mapPlayer.shadowRoot.adoptedStyleSheets, css];
 	});
-	let mapUsed = MAPS[0]; // 첫 파일은 <swf-player src> 가 이미 받고 있다
+	let mapUsed = MAPS[0];
 	let mapReady = Boolean(mapPlayer._lottie && mapPlayer._lottie.isLoaded);
 	mapPlayer.addEventListener('ready', () => { mapReady = true; drawMap(); });
 	function drawMap() {
 		const map = MAPS.filter((m) => m.from <= nowMs).pop() || MAPS[0];
 		if (map !== mapUsed) {
-			// 끄는 동안 여러 구간을 지나가도 900KB 짜리 파일을 구간마다 받지 않고, 놓은 곳의 것만 받는다
 			if (status === 'SLIDE') return;
 			mapUsed = map;
 			mapReady = false;
@@ -238,7 +224,6 @@ const ISSUES = [
 		else if (mapPlayer.currentState === 'playing') mapPlayer.pause();
 	}
 
-	// ---------- 재생바 ----------
 	noUiSlider.create(sliderNode, { animate: false, start: [start], connect: true, range: { min: start, max: end } });
 	const slider = sliderNode.noUiSlider;
 	sliderNode.querySelector('.noUi-handle').setAttribute('aria-label', '재생 위치');
@@ -263,32 +248,28 @@ const ISSUES = [
 		command(true);
 	}
 
-	// ---------- 본영상(YouTube)과 소스 영상 ----------
 	const players = Plyr.setup('.videoPlayerWrap', { controls: ['play', 'play-large', 'progress', 'volume'], autoplay: false });
 	window.players = players;
 	const main = players[0], sub = players[1];
-	let mainMuted = false; // 방문자가 본영상을 음소거해 두었는지
-	let subVolume = null;  // 소스 영상 음량. 처음에는 본영상 음량을 따른다
-	let subEvent = null;  // 열려 있는 소스 영상의 이벤트
-	let request = 0;      // 마지막으로 누른 막대의 응답만 쓴다
+	let mainMuted = false;
+	let subVolume = null;
+	let subEvent = null;
+	let request = 0;
 
-	/** 재생 직후 멈추면 브라우저가 play() 를 취소했다고 알려 온다. 정상 동작이라 무시한다 */
 	function play(player) {
 		const done = player.play();
 		if (!done || !done.catch) return;
 		done.catch((err) => {
-			// 휴대전화가 소리 나는 자동 재생을 막았을 때
 			if (err.name !== 'NotAllowedError' || !subEvent) return;
 			command(false);
 			notice('재생 버튼을 눌러 주세요.');
 		});
 	}
-	/** 소스 영상이 나오는 동안 본영상 소리를 끈다. 음량을 0 으로 낮추면 iOS 가 본영상을 멈추므로 음소거를 쓴다 */
 	function hushMain(on) {
 		if (on) {
 			mainMuted = main.muted;
 			main.muted = true;
-			main.storage.set({ muted: mainMuted }); // 이때 창을 닫아도 다음 방문이 무음으로 시작하지 않게 한다
+			main.storage.set({ muted: mainMuted });
 		} else main.muted = mainMuted;
 	}
 	function seekMain(ms) {
@@ -298,21 +279,16 @@ const ISSUES = [
 		syncedAt = Date.now();
 		main.currentTime = Math.floor((seekTarget - start) / 1000);
 	}
-	/** 소스 영상을 보는 동안 본영상이 많이 어긋났을 때만 맞춘다. 자주 옮기면 YouTube 가 버퍼링만 반복한다 */
 	let syncedAt = 0;
 	function syncMain(now) {
 		if (!now && Date.now() - syncedAt < 10000) return;
 		syncedAt = Date.now();
-		if (status === 'PLAY' && !main.playing) play(main); // YouTube 가 스스로 멈췄으면 다시 튼다
+		if (status === 'PLAY' && !main.playing) play(main);
 		if (Math.abs(start + main.currentTime * 1000 - nowMs) > 2500) seekMain(nowMs);
 	}
 
-	// ---------- 재생 상태 ----------
-	// 기준 영상은 하나다: 소스 영상이 열려 있으면 소스 영상, 아니면 본영상.
-	// 재생·정지는 command() 로만 시키고, 영상이 보내는 신호는 기준 영상의 것만 받는다.
-	// 두 영상이 서로의 신호로 상대를 움직이면, 늦게 도착한 신호끼리 재생·정지를 끝없이 주고받는다.
 	const SETTLE_MS = 1500;
-	let settle = 0; // 명령 직후에는 그 전 명령의 신호가 뒤늦게 올 수 있어 잠시 듣지 않는다
+	let settle = 0;
 	function command(on) {
 		if (subEvent) { if (on) play(sub); else sub.pause(); }
 		if (on) play(main); else main.pause();
@@ -320,7 +296,6 @@ const ISSUES = [
 		clearTimeout(settle);
 		settle = setTimeout(() => { settle = 0; adopt(); }, SETTLE_MS);
 	}
-	/** 기준 영상의 실제 상태를 화면과 따라가는 영상에 맞춘다 */
 	function adopt() {
 		if (status === 'SLIDE' || settle) return;
 		const on = Boolean((subEvent ? sub : main).playing);
@@ -330,9 +305,9 @@ const ISSUES = [
 	let posterTimer = 0;
 	function showPlaying(on) {
 		status = on ? 'PLAY' : 'PAUSE';
-		playIcon.className = 'swf-icons ' + (on ? 'swf-17_pause' : 'swf-16_play');
+		playIcon.className = 'sw-ic';
+		playIcon.replaceChildren(SewolTrack.icon(on ? 'pause' : 'play'));
 		playButton.setAttribute('aria-label', on ? '일시정지' : '재생');
-		// 멈춘 동안에는 YouTube 의 추천 영상 대신 그림을 보여준다. 잠깐 멈춘 것이면 바꾸지 않아 깜빡이지 않게 한다
 		clearTimeout(posterTimer);
 		if (on) showPoster(false);
 		else posterTimer = setTimeout(showPoster, 400, true);
@@ -347,16 +322,13 @@ const ISSUES = [
 	main.on('play', () => { if (!subEvent) adopt(); });
 	main.on('pause', () => { if (!subEvent) adopt(); });
 	main.on('playing', () => {
-		// YouTube 가 지난번 보던 곳부터 이어서 트는 것을 막는다 (이미 옮긴 뒤라면 그대로 둔다)
 		if (!startedOnce) { startedOnce = true; main.currentTime = 0; }
 	});
-	// 소스 영상 뒤로 보이는 본영상을 누르면 본영상만이 아니라 둘 다 멈추고 튼다
 	main.elements.container.addEventListener('click', (e) => {
 		if (!subEvent || e.target.closest('.plyr__controls')) return;
 		e.stopImmediatePropagation();
 		command(status !== 'PLAY');
 	}, true);
-	// 본영상이 준비되기 전에 막대를 눌렀으면 그때 소리를 끄고 같은 시각으로 맞춘다
 	main.on('ready', () => {
 		if (!subEvent) return;
 		main.muted = true;
@@ -365,7 +337,6 @@ const ISSUES = [
 		if (status === 'PLAY') play(main);
 	});
 
-	// 소스 영상의 자체 버튼으로 재생하거나 멈췄을 때. 신호의 종류가 아니라 지금 상태를 본다
 	function followSub() {
 		if (!subEvent || sub.ended || status === 'SLIDE') return;
 		if (!sub.paused !== (status === 'PLAY')) command(!sub.paused);
@@ -384,7 +355,6 @@ const ISSUES = [
 		clearTimeout(seekedTimer);
 		seekedTimer = setTimeout(() => { if (subEvent) syncMain(true); }, 400);
 	});
-	/** 소스 영상을 닫고 본영상을 같은 시각에서 이어 튼다 */
 	function resumeMain() {
 		if (!subEvent) return;
 		closeSub();
@@ -394,7 +364,6 @@ const ISSUES = [
 	subWrap.querySelector('.closeMark').addEventListener('click', resumeMain);
 	videoBox.querySelector('.sw-video-back').addEventListener('click', resumeMain);
 
-	// 본영상 1초마다
 	asyncCallBetweenSliderAndPlyr = function () {
 		if (status === 'SLIDE' || subEvent) return;
 		const ms = start + globalCurrentTime * 1000;
@@ -405,7 +374,6 @@ const ISSUES = [
 		if (!startedOnce) return;
 		showTime(ms);
 	};
-	// 소스 영상 1초마다. 열려 있는 동안은 이쪽 시각을 따른다
 	asyncCallBetweenSliderAndPlyr2 = function (seconds) {
 		if (status === 'SLIDE' || !subEvent) return;
 		showTime(subEvent.startTimestamp + seconds * 1000);
@@ -416,7 +384,7 @@ const ISSUES = [
 		request++;
 		spinner.hidden = true;
 		if (!subEvent) return;
-		subEvent = null; // 먼저 비워서 아래 pause 가 본영상까지 멈추지 않게 한다
+		subEvent = null;
 		subVolume = sub.volume;
 		sub.pause();
 		hushMain(false);
@@ -430,7 +398,6 @@ const ISSUES = [
 		if (subEvent && subEvent.ownId === ev.ownId) return;
 		closeSub();
 		const mine = ++request;
-		// 누른 순간에 한 번 불러 두어야, 주소를 받아 온 뒤에도 휴대전화가 소리 나는 재생을 허락한다
 		sub.media.load();
 		command(false);
 		dockOff = false;
@@ -440,7 +407,7 @@ const ISSUES = [
 		try {
 			const res = await fetch('/api/timeline/video-url', {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, // 서버의 apiGuard 가 확인한다
+				headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
 				body: JSON.stringify({ path: ev.path, filename: ev.filename }),
 			});
 			const data = await res.json();
@@ -464,7 +431,6 @@ const ISSUES = [
 		const video = sub.media;
 		video.setAttribute('aria-label', ev.category);
 		video.src = url;
-		// 파트가 시작되기 전부터 찍힌 영상은 파트 시작 시각부터 튼다
 		if (ev.startTimestamp < start) {
 			video.addEventListener('loadedmetadata', () => { if (subEvent === ev) video.currentTime = (start - ev.startTimestamp) / 1000; }, { once: true });
 		}
@@ -472,7 +438,6 @@ const ISSUES = [
 		sub.muted = mainMuted;
 		command(true);
 		updateDock();
-		// 가로로 든 휴대전화처럼 영상이 위로 지나가 있으면 보이는 곳으로 올린다
 		if (mobile.matches && videoSlot.getBoundingClientRect().bottom < 80) videoSlot.scrollIntoView({ behavior: 'smooth' });
 	}
 
@@ -489,17 +454,15 @@ const ISSUES = [
 		noticeTimer = setTimeout(() => { noticeNode.hidden = true; }, 4000);
 	}
 
-	// ---------- 행을 보느라 지도와 영상이 화면 밖으로 나가면 오른쪽 아래에 나란히 작게 띄운다 ----------
 	let videoSeen = true, dockOff = false;
 	function updateDock() {
-		videoBox.classList.toggle('has-sub', subEvent !== null); // 소스 영상에는 자체 닫기 버튼이 있다
+		videoBox.classList.toggle('has-sub', subEvent !== null);
 		const docked = !mobile.matches && !videoSeen && !dockOff && (status === 'PLAY' || subEvent !== null || videoBox.classList.contains('is-docked'));
 		videoBox.classList.toggle('is-docked', docked);
 		mapBox.classList.toggle('is-docked', docked);
 	}
 	videoBox.querySelector('.sw-video-hide').addEventListener('click', () => { dockOff = true; updateDock(); });
 
-	// 한 번에 멀리 내려도 놓치지 않게 스크롤할 때마다 실제 위치를 본다
 	const bigClock = document.querySelector('.currentStatusWrap');
 	let scrollFrame = 0;
 	function onScroll() {
@@ -508,16 +471,13 @@ const ISSUES = [
 		videoSeen = slot.bottom > slot.height * 0.15;
 		if (videoSeen) dockOff = false;
 		updateDock();
-		// 큰 시계가 위로 사라졌을 때만 재생바 옆에 시각을 보여준다
 		root.classList.toggle('is-stuck', bigClock.getBoundingClientRect().bottom < 0);
-		// 모바일: 트랙이 보일 때만 확대 단추를 띄운다
 		const rows = trackBody.getBoundingClientRect();
 		root.classList.toggle('is-near', rows.height > 0 && rows.top < window.innerHeight - 120 && rows.bottom > window.innerHeight / 2);
 	}
 	const trackBody = root.querySelector('.tt-body');
 	window.addEventListener('scroll', () => { if (!scrollFrame) scrollFrame = requestAnimationFrame(onScroll); }, { passive: true });
 
-	// ---------- 트랙 ----------
 	const issues = ISSUES.map(([time, content]) => ({ ms: at(time), content }));
 	function goToIssue(issue) { closeSub(); endSlide(issue.ms); }
 	const track = SewolTrack.create(root, {
@@ -535,7 +495,6 @@ const ISSUES = [
 		},
 	});
 
-	// ---------- 모바일: 사건 목록과 보기 전환 ----------
 	const issueList = root.querySelector('.tl-issues'), tabs = [...root.querySelectorAll('.tl-tabs button')];
 	const issueRows = issues.filter((x) => x.ms >= start && x.ms <= end).sort((a, b) => a.ms - b.ms).map((issue) => {
 		const li = document.createElement('li'), button = document.createElement('button');
@@ -543,13 +502,12 @@ const ISSUES = [
 		button.type = 'button';
 		time.textContent = SewolTrack.hms(issue.ms);
 		text.textContent = issue.content;
-		button.append(time, text);
+		button.append(SewolTrack.icon('ribbon'), time, text);
 		button.addEventListener('click', () => goToIssue(issue));
 		li.append(button);
 		issueList.append(li);
 		return { ms: issue.ms, node: li };
 	});
-	/** 지금 시각까지 일어난 마지막 사건을 표시한다 */
 	let issueNow = null;
 	function markIssue() {
 		let node = null;
@@ -568,9 +526,7 @@ const ISSUES = [
 		if (tab.dataset.tab === 'issue' && startedOnce && issueNow) issueNow.scrollIntoView({ block: 'start' });
 	}));
 
-	// ---------- 화면 크기, 첫 표시 ----------
 	function fitMedia() {
-		// 모바일 배치의 크기는 CSS 가 정한다
 		if (mobile.matches) {
 			document.querySelector('.animationWrap').style.height = videoSlot.style.height = '';
 			return;
@@ -590,7 +546,6 @@ const ISSUES = [
 		node.style.opacity = 0;
 		setTimeout(() => { node.style.display = 'none'; }, 500);
 	}
-	// 지원 기관 안내: 같은 방문(탭) 중 처음 한 번만 6초, 누르면 바로 닫힘
 	if (stage === 'troisieme') {
 		let seen = false;
 		try { seen = sessionStorage.getItem('sewol-part3-notice') === '1'; sessionStorage.setItem('sewol-part3-notice', '1'); } catch (e) {}
@@ -603,7 +558,6 @@ const ISSUES = [
 	}
 	setTimeout(() => fadeOut(document.querySelector('#loading-wrapper:not(.part3Notice)')), 300);
 
-	// 첫 화면 배경 영상은 타임라인을 다 그린 뒤에 받는다. 모바일은 영상(3.4MB) 대신 그림을 쓴다
 	function loadHero() {
 		if (mobile.matches) return;
 		document.querySelectorAll('video[data-src]').forEach((v) => {

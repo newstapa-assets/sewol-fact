@@ -1,4 +1,3 @@
-/* 시청각 타임라인 페이지 전용 스타일 (main.php inline <style> 이관) */
 .container, .container-lg, .container-md, .container-sm, .container-xl, .container-xxl {
 	max-width: 80vw;
 }
@@ -104,26 +103,6 @@
 	.jqtl-ruler-content-top .jqtl-ruler-line-rows:nth-child(2) .jqtl-ruler-line-item {
 		
 		background-image: 
-		/* linear-gradient(90deg, 
-			rgba(73, 73, 73, 0.5) 0, 
-			rgba(73, 73, 73, 0.5) 2%, 
-			transparent 2%
-		),  */
-		/* linear-gradient(180deg, 
-			#ffffff 50%, 
-			transparent 50%
-		), 
-		linear-gradient(90deg, 
-			transparent 50%, 
-			rgba(73, 73, 73, 0.5) 50%, 
-			rgba(73, 73, 73, 0.5) 52%, 
-			transparent 52%
-		),  */
-		/* linear-gradient(180deg, 
-			#ffffff 70%, 
-			transparent 70%
-		),  */
-		/* 1522-4301 */
 		linear-gradient(90deg,  
 			
 			transparent 0%,
@@ -145,65 +124,9 @@
 			rgba(73, 73, 73, 0.4) 72%, 
 			rgba(73, 73, 73, 0.4) 74%, 
 			transparent 74%
-			/*
-			transparent 28.33333333%,
-			rgba(73, 73, 73, 0.4) 28.33333333%, 
-			rgba(73, 73, 73, 0.4) 30%, 
-			transparent 30%,
-			
-			transparent 35%,
-			rgba(73, 73, 73, 0.4) 35%, 
-			rgba(73, 73, 73, 0.4) 36.66666667%, 
-			transparent 36.66666667%,
-			
-			transparent 41.66666667%,
-			rgba(73, 73, 73, 0.4) 41.66666667%, 
-			rgba(73, 73, 73, 0.4) 43.33333333%, 
-			transparent 43.33333333%,
-			
-			transparent 48.33333333%,
-			rgba(73, 73, 73, 0.4) 48.33333333%, 
-			rgba(73, 73, 73, 0.4) 50%, 
-			transparent 50%,
-			
-			transparent 55%,
-			rgba(73, 73, 73, 0.4) 55%, 
-			rgba(73, 73, 73, 0.4) 56.66666667%, 
-			transparent 56.66666667%,
-			
-			transparent 61.66666667%,
-			rgba(73, 73, 73, 0.4) 61.66666667%, 
-			rgba(73, 73, 73, 0.4) 63.33333333%, 
-			transparent 63.33333333%,
-			
-			transparent 68.33333333%,
-			rgba(73, 73, 73, 0.4) 68.33333333%, 
-			rgba(73, 73, 73, 0.4) 70%, 
-			transparent 70%,
-			
-			transparent 75%,
-			rgba(73, 73, 73, 0.4) 75%, 
-			rgba(73, 73, 73, 0.4) 76.66666667%, 
-			transparent 76.66666667%,
-			
-			transparent 81.66666667%,
-			rgba(73, 73, 73, 0.4) 81.66666667%, 
-			rgba(73, 73, 73, 0.4) 83.33333333%, 
-			transparent 83.33333333%,
-			
-			transparent 88.33333333%,
-			rgba(73, 73, 73, 0.4) 88.33333333%, 
-			rgba(73, 73, 73, 0.4) 90%, 
-			transparent 90%,
-			
-			transparent 95%,
-			rgba(73, 73, 73, 0.4) 95%, 
-			rgba(73, 73, 73, 0.4) 96.66666667%, 
-			transparent 96.66666667% */
 		);
 		background-size: 50px 23px;
 		background-repeat: repeat-x;
-		/* background-repeat: no-repeat; */
 		min-height: 20px;
 		
 		white-space:nowrap;
@@ -328,14 +251,8 @@
 		font-weight: bold;
 	}
 	#SWFvectorPlayerHandler {
-		/* height: 41.15rem; */
-		/* width: 103.99%; */
-		/* width: 106.99%; */
-		/* width: 577px;
-		height: 649px; */
 	}
 	.onlyInThisWrapWidth {
-		/* width: 34.2%; */
 	}
 	.onlyInThisWrapWidth swf-player, .onlyInThisWrapWidth div {
 		 
@@ -348,38 +265,8 @@
 	}
 	.currentStatusWrap {
 		padding: 15px;
-		/* border-top: solid 1px #ddd;
-		border-left: solid 1px #ddd;
-		border-right: solid 1px #ddd; */
 		border: solid 1px #ddd;
 	}
-	/* .currentStatusWrap div:nth-child(1) {
-		
-	}
-	.currentStatusWrap div:nth-child(2) {
-		text-align: center;
-	}
-	.currentStatusWrap div:nth-child(2) span {
-		font-family: 'Roboto Mono', monospace;
-		line-height: 100%;
-	}
-	.currentStatusWrap div:nth-child(2) span#dateWrap {
-		font-size: 20px;
-	}
-	.currentStatusWrap div:nth-child(2) span#timeWrap {
-		margin-left: 1rem;
-		font-size: 35px;
-	}
-	.currentStatusWrap div:nth-child(3) {
-		line-height: 230%;
-	}
-	.currentStatusWrap div:nth-child(3) span#issuesOnEventDateTimeWrap {
-		font-family: 'Roboto Mono', monospace;
-	}
-	.currentStatusWrap div:nth-child(3) span#issuesOnEventContentWrap {
-		margin-left: 1rem;
-		
-	} */
 	.currentStatusWrap span {
 		font-family: 'Roboto Mono', monospace;
 		line-height: 100%;
@@ -676,7 +563,6 @@
 		margin-bottom: 1rem;
 	}
 
-/* '시청각 타임라인은' 창의 넓은 카드 여백 */
 .sw-card-lg > .card-header {
 	padding-right: 2.75rem;
 	padding-left: 2.75rem;
@@ -684,7 +570,6 @@
 .sw-card-lg > .card-body {
 	padding: 2.75rem;
 }
-/* Summary 창의 단계 목록: 왼쪽 원 아이콘과 이어지는 세로선 */
 .sw-step {
 	position: relative;
 	display: flex;
@@ -719,7 +604,6 @@
 	border-radius: 50%;
 	font-weight: 600;
 }
-/* 아이콘 아래에서 다음 단계까지 잇는 선 */
 .sw-step .sw-step-content-wrapper::before {
 	content: "";
 	position: absolute;

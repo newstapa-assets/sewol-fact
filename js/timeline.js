@@ -1,5 +1,3 @@
-// 시청각 타임라인 (main.php inline script 이관)
-// 정적 파일 기준 URL (서버가 <head> 에서 window.SEWOL_ASSET_BASE 로 주입, 로컬 서빙이면 "")
 var SEWOL_ASSET_BASE = window.SEWOL_ASSET_BASE || "";
 	
 	let animationWrapWidth = $('.animationWrap').width();
@@ -111,10 +109,8 @@ var SEWOL_ASSET_BASE = window.SEWOL_ASSET_BASE || "";
 	});
 	players[1].on('playing', event => {
 		$(".leftWrap .swf-icons.swf-18_loading1.swf-spin").hide();
-	});  
-	 
-	
-	// 속도계 (km/h, 0~50). 예전 Plotly 게이지와 같은 모양을 SVG 로 그린다
+	});
+
 	const SPEED_MAX = 50, SPEED_LIMIT = 32.15551295492;
 	function gaugePoint(r, v) {
 		const a = Math.PI * (1 - Math.min(Math.max(v, 0), SPEED_MAX) / SPEED_MAX);
@@ -340,14 +336,12 @@ var SEWOL_ASSET_BASE = window.SEWOL_ASSET_BASE || "";
 			$("#loading-wrapper:not(.part3Notice)").fadeOut(500);
 		}, 500);  
 		showManual();
-		// 첫 화면 배경 영상은 타임라인을 다 그린 뒤에 받는다
 		document.querySelectorAll('video[data-src]').forEach(function (v) {
 			v.src = v.dataset.src;
 			v.removeAttribute('data-src');
 			v.play().catch(function () {});
 		});
 	}  
-	// 지원 기관 안내: 같은 방문(탭) 중 처음 한 번만 6초, 누르면 바로 닫힘
 	function showPart3Notice() {
 		let seen = false;
 		try { seen = sessionStorage.getItem('sewol-part3-notice') === '1'; } catch (e) {}
@@ -579,9 +573,7 @@ var SEWOL_ASSET_BASE = window.SEWOL_ASSET_BASE || "";
 			
 		}); 
 		
-		setTimeout(() => {  
-			
-			// 이슈는 한 번에 넣는다 (하나씩 넣으면 넣을 때마다 막대 전체를 다시 그림)
+		setTimeout(() => {
 			const issues = [];
 			$.each(issuesOnEventPosition, function( key, row ) {
 				if (startRange < key && endRange > key) { 

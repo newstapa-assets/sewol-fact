@@ -1,20 +1,23 @@
-// 시청각 타임라인 트랙: 파트의 모든 이벤트를 처음에 한 번만 그리고, 시간이 흐를 때는 현재선만 옮긴다.
-// (예전 jquery.timeline 은 시간이 바뀔 때마다 현재선을 지웠다 다시 붙여 막대 전체가 다시 계산됐다)
-//
-// const track = SewolTrack.create(root, { start, end, events, issues, spanMin, compact, onPick, onIssue, onSeek });
-// compact: 휴대전화 배치. 첫 묶음만 펼친 채 시작한다
-// track.setTime(ms)      현재 시각 이동
-// track.follow()         현재선 따라가기 다시 켜기
-// track.select(ownId)    재생 중인 막대 표시 (null 이면 해제)
-//
-// 시각은 모두 epoch ms. 화면 표시는 방문자 시간대와 관계없이 한국 시간(UTC+9)이다.
 window.SewolTrack = (function () {
 	'use strict';
 
 	const MIN = 60000;
-	const HIT_PX = 8, HIT_TOUCH_PX = 18; // 얇은 막대도 누를 수 있게 이 거리 안의 가장 가까운 막대를 고른다
+	const HIT_PX = 8, HIT_TOUCH_PX = 18;
+	const ICONS = {
+		ribbon: [598, 'M397 533q62-98 82-142q25-56 27-124q2-62-15.5-120q-17.5-58-49.5-94l2 3l-2-3q-20-24-60-38.5q-40-14.5-82-14.5q-42 0-82 14.5q-40 14.5-60 38.5l-1 3l1-3q-31 36-49 93.5q-18 57.5-16 120.5q2 68 28 124q20 44 82 142q-99 139-202 260l78 207l2-3q121-169 219-316q99 147 219 317l2 2l79-207q-103-120-202-260zM299 388q-12-18-24-37q-52-83-82-142q31-53 106-53q75 0 106 53l14-27l-14 27q-29 58-82 141z'],
+		play: [894, 'M841 408l-682-394q-25-14-53.5-14q-28.5 0-53 14q-24.5 14-38.5 39q-14 25-14 53l0 788q0 28 14 52.5q14 24.5 38.5 39q24.5 14.5 53 14.5q28.5 0 53.5-14l682-394q25-15 39-39.5q14-24.5 14-52.5q0-28-14-52.5q-14-24.5-39-39.5z'],
+		pause: [760, 'M587 0l81 0q38 0 65.5 27q27.5 27 27.5 65l0 816q0 38-27.5 65q-27.5 27-65.5 27l-81 0q-38 0-65-27q-27-27-27-65l0-816q0-38 27-65q27-27 65-27zM92 0l81 0q38 0 65.5 27q27.5 27 27.5 65l0 816q0 38-27.5 65q-27.5 27-65.5 27l-81 0q-38 0-65-27q-27-27-27-65l0-816q0-38 27-65q27-27 65-27z'],
+	};
+	const iconNodes = {};
+	function icon(name) {
+		if (!iconNodes[name]) {
+			const [width, d] = ICONS[name], box = document.createElement('div');
+			box.innerHTML = '<svg width="' + width / 1000 + 'em" height="1em" viewBox="0 0 ' + width + ' 1000" fill="currentColor" aria-hidden="true"><path d="' + d + '"/></svg>';
+			iconNodes[name] = box.firstChild;
+		}
+		return iconNodes[name].cloneNode(true);
+	}
 
-	// 행 순서와 묶음 (숫자는 eventDatas 의 typeId). 이름이 같은 촬영자가 있어 category 로 나누면 안 된다
 	const GROUPS = [
 		{ key: 'passenger', name: '선내 · 승객 촬영', types: [11, 12, 13, 14, 15, 16, 17] },
 		{ key: 'blackbox', name: '화물칸 블랙박스', types: [4, 5, 6, 7, 8, 9, 10] },
@@ -26,7 +29,6 @@ window.SewolTrack = (function () {
 	const NUMBERS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨'];
 
 	const two = (n) => String(n).padStart(2, '0');
-	/** epoch ms → 한국 시간 {M, D, h, m, s} */
 	function kst(ms) {
 		const d = new Date(ms + 9 * 60 * MIN);
 		return { M: d.getUTCMonth() + 1, D: d.getUTCDate(), h: d.getUTCHours(), m: d.getUTCMinutes(), s: d.getUTCSeconds() };
@@ -62,7 +64,6 @@ window.SewolTrack = (function () {
 		const ruler = root.querySelector('.tt-ruler');
 		const body = root.querySelector('.tt-body');
 
-		// ---------- 뼈대 ----------
 		const zoomOut = button('tt-zoom', tools, '넓게 보기', '−');
 		const zoomText = el('span', 'tt-zoom-text', tools);
 		const zoomIn = button('tt-zoom', tools, '좁게 자세히 보기', '+');
@@ -83,15 +84,15 @@ window.SewolTrack = (function () {
 		tip.setAttribute('role', 'tooltip');
 		tip.hidden = true;
 
-		// ---------- 행 ----------
-		const items = [];  // 모든 막대·사건 {kind, data, s, e, node, row}
-		const rows = [];   // 키보드 이동 순서대로 {node, label, items, group}
+		const items = [];
+		const rows = [];
 
 		function addItem(row, laneNode, kind, data, s, e, label) {
 			const node = button(kind === 'issue' ? 'tt-issue' : 'tt-bar', laneNode, label);
 			node.tabIndex = -1;
 			node.style.left = pct(ratio(s));
 			if (kind === 'event') node.style.width = pct(ratio(e) - ratio(s));
+			else node.append(icon('ribbon'));
 			const it = { kind, data, s, e, node, row, i: items.length };
 			node.dataset.i = it.i;
 			items.push(it);
@@ -99,7 +100,6 @@ window.SewolTrack = (function () {
 			return it;
 		}
 
-		// 주요 사건
 		const issueRow = { items: [], group: null };
 		issueRow.label = el('div', 'tt-label tt-label-issue', labels);
 		el('span', null, issueRow.label, '주요 사건');
@@ -109,7 +109,6 @@ window.SewolTrack = (function () {
 		});
 		rows.push(issueRow);
 
-		// 이벤트를 typeId 로 모은다
 		const byType = new Map();
 		opt.events.forEach((ev) => {
 			if (!byType.has(ev.typeId)) byType.set(ev.typeId, []);
@@ -119,7 +118,6 @@ window.SewolTrack = (function () {
 		const others = [...byType.keys()].filter((t) => !known.has(t));
 		const groups = others.length ? GROUPS.concat({ key: 'etc', name: '기타', types: others }) : GROUPS;
 
-		// 같은 이름이 여러 행이면 번호를 붙인다
 		const nameCount = new Map(), nameSeen = new Map();
 		byType.forEach((list) => nameCount.set(list[0].category, (nameCount.get(list[0].category) || 0) + 1));
 
@@ -155,7 +153,6 @@ window.SewolTrack = (function () {
 				group.rows.push(row);
 			});
 
-			// 접었을 때 묶음 줄에 보여줄 요약 막대 (30초 안쪽으로 이어진 것은 합친다)
 			const merged = [];
 			group.rows.flatMap((r) => r.items).sort((a, b) => a.s - b.s).forEach((it) => {
 				const last = merged[merged.length - 1];
@@ -179,7 +176,6 @@ window.SewolTrack = (function () {
 			if (opt.compact && rows.length > group.rows.length + 1) toggle();
 		});
 
-		// ---------- 확대 ----------
 		const fullMin = total / MIN;
 		const spans = [fullMin].concat([180, 120, 60, 30, 15].filter((m) => m < fullMin * 0.8));
 		let zoom = Math.max(0, spans.indexOf(opt.spanMin));
@@ -190,7 +186,6 @@ window.SewolTrack = (function () {
 			const pxPerMin = laneW / fullMin;
 			const step = (STEPS.find((s) => s * pxPerMin >= 64) || 120) * MIN;
 			const minor = document.createDocumentFragment(), lines = document.createDocumentFragment();
-			// 한국 시간 정각 기준으로 눈금을 맞춘다 (UTC+9 는 정시 차이라 epoch 기준 나눗셈과 어긋나지 않는다)
 			for (let t = Math.ceil(start / step) * step; t <= end; t += step) {
 				const k = kst(t), hour = k.m === 0, x = ratio(t) * laneW;
 				const line = el('div', 'tt-line' + (hour ? ' is-hour' : ''), lines);
@@ -204,7 +199,6 @@ window.SewolTrack = (function () {
 			grid.replaceChildren(lines);
 		}
 
-		// 가까운 사건 표시가 겹치지 않게 위아래로 나눠 놓는다
 		function placeIssues() {
 			const W = 15, MAX = 4, lastX = [];
 			issueRow.items.forEach((it) => {
@@ -228,7 +222,6 @@ window.SewolTrack = (function () {
 		}
 
 		function layout(anchorMs) {
-			// 확대·축소해도 기준 시각이 화면의 같은 자리에 있게 한다
 			const anchorX = laneW ? ratio(anchorMs) * laneW - scroll.scrollLeft : 0;
 			viewW = scroll.clientWidth;
 			laneW = viewW * fullMin / spans[zoom];
@@ -253,7 +246,6 @@ window.SewolTrack = (function () {
 		zoomIn.addEventListener('click', () => setZoom(zoom + 1));
 		zoomOut.addEventListener('click', () => setZoom(zoom - 1));
 
-		// ---------- 현재선 ----------
 		function nowInView() {
 			const x = ratio(nowMs) * laneW - scroll.scrollLeft;
 			return x >= 0 && x <= viewW;
@@ -268,7 +260,7 @@ window.SewolTrack = (function () {
 		scroll.addEventListener('scroll', () => {
 			const left = scroll.scrollLeft;
 			rulerIn.style.transform = 'translateX(' + -left + 'px)';
-			if (Math.abs(left - lastLeft) > 2) { // 사용자가 직접 옮겼으면 따라가기를 멈춘다
+			if (Math.abs(left - lastLeft) > 2) {
 				following = false;
 				lastLeft = left;
 				hideTip();
@@ -277,7 +269,6 @@ window.SewolTrack = (function () {
 		}, { passive: true });
 		backToNow.addEventListener('click', () => { following = true; moveNow(); });
 
-		// 지금 진행 중인 막대와 행 표시. 바뀐 것만 고친다
 		let active = new Set(), activeRows = new Set();
 		function markActive() {
 			const next = new Set(), nextRows = new Set();
@@ -297,13 +288,11 @@ window.SewolTrack = (function () {
 			markActive();
 		}
 
-		// ---------- 고르기 ----------
 		let hovered = null, selected = null;
 		function itemOf(target) {
 			const n = target.closest ? target.closest('.tt-bar, .tt-issue') : null;
 			return n ? items[n.dataset.i] : null;
 		}
-		/** 포인터 위치에서 고를 막대: 바로 아래 막대, 없으면 같은 행에서 가까운 막대. 손가락은 더 넓게 본다 */
 		let touching = false;
 		lanes.addEventListener('pointerdown', (e) => { touching = e.pointerType === 'touch'; });
 		function pickAt(e) {
@@ -361,14 +350,12 @@ window.SewolTrack = (function () {
 			const it = pickAt(e);
 			if (!it) return;
 			fire(it);
-			// 손가락에는 마우스를 올리는 동작이 없으니, 무엇을 눌렀는지 잠깐 보여준다
 			if (!touching) return;
 			showTip(it);
 			clearTimeout(tipTimer);
 			tipTimer = setTimeout(hideTip, 2500);
 		});
 
-		// ---------- 키보드: Tab 한 번으로 들어와 좌우는 같은 행, 위아래는 다른 행 ----------
 		let tabStop = null;
 		function focusItem(it, move) {
 			if (tabStop) tabStop.node.tabIndex = -1;
@@ -403,7 +390,6 @@ window.SewolTrack = (function () {
 		lanes.addEventListener('focusin', (e) => { const it = itemOf(e.target); if (it && it.node.matches(':focus-visible')) showTip(it); });
 		lanes.addEventListener('focusout', hideTip);
 
-		// ---------- 눈금자를 누르거나 끌어서 이동 ----------
 		function seekAt(e, done) {
 			const r = rulerIn.getBoundingClientRect();
 			opt.onSeek(start + Math.min(Math.max((e.clientX - r.left) / laneW, 0), 1) * total, done);
@@ -413,7 +399,7 @@ window.SewolTrack = (function () {
 			e.preventDefault();
 			ruler.setPointerCapture(e.pointerId);
 			const wasFollowing = following;
-			following = false; // 끄는 동안 눈금자가 밀리지 않게
+			following = false;
 			seekAt(e, false);
 			const move = (m) => seekAt(m, false);
 			const up = (u) => {
@@ -428,7 +414,6 @@ window.SewolTrack = (function () {
 			ruler.addEventListener('pointercancel', up);
 		});
 
-		// 폭이 0 이면 가려진 것(모바일의 사건 목록 보기)이라 그대로 둔다
 		new ResizeObserver(() => { if (scroll.clientWidth && scroll.clientWidth !== viewW) layout(nowMs); }).observe(scroll);
 		layout(nowMs);
 		markActive();
@@ -444,5 +429,5 @@ window.SewolTrack = (function () {
 		};
 	}
 
-	return { create, kst, hms };
+	return { create, kst, hms, icon };
 })();

@@ -1,4 +1,3 @@
-/* 시청각 타임라인 페이지 전용 스타일 (main.php inline <style> 이관) */
 .container, .container-lg, .container-md, .container-sm, .container-xl, .container-xxl {
 	max-width: 80vw;
 }
@@ -102,52 +101,16 @@
 		font-weight: bold;
 	}
 	#SWFvectorPlayerHandler {
-		/* height: 41.15rem; */
-		/* width: 103.99%; */
-		/* width: 106.99%; */
-		/* width: 577px;
-		height: 649px; */
 	}
 	.onlyInThisWrapWidth {
-		/* width: 34.2%; */
 	}
 	.onlyInThisWrapWidth swf-player, .onlyInThisWrapWidth div {
 		 
 	}
 	.currentStatusWrap {
 		padding: 15px;
-		/* border-top: solid 1px #ddd;
-		border-left: solid 1px #ddd;
-		border-right: solid 1px #ddd; */
 		border: solid 1px #ddd;
 	}
-	/* .currentStatusWrap div:nth-child(1) {
-		
-	}
-	.currentStatusWrap div:nth-child(2) {
-		text-align: center;
-	}
-	.currentStatusWrap div:nth-child(2) span {
-		font-family: 'Roboto Mono', monospace;
-		line-height: 100%;
-	}
-	.currentStatusWrap div:nth-child(2) span#dateWrap {
-		font-size: 20px;
-	}
-	.currentStatusWrap div:nth-child(2) span#timeWrap {
-		margin-left: 1rem;
-		font-size: 35px;
-	}
-	.currentStatusWrap div:nth-child(3) {
-		line-height: 230%;
-	}
-	.currentStatusWrap div:nth-child(3) span#issuesOnEventDateTimeWrap {
-		font-family: 'Roboto Mono', monospace;
-	}
-	.currentStatusWrap div:nth-child(3) span#issuesOnEventContentWrap {
-		margin-left: 1rem;
-		
-	} */
 	.currentStatusWrap span {
 		font-family: 'Roboto Mono', monospace;
 		line-height: 100%;
@@ -372,7 +335,6 @@
 		margin-bottom: 2rem;
 
 	}
-	/* 이용 방법: PC·휴대전화 그림 중 하나, 밝은·어두운 그림 중 하나만 보인다 */
 	.sw-guide-m { display: none; }
 	#quelleEstLaChronologie .sw-guide-pc img { width: 100% !important; }
 	#quelleEstLaChronologie .sw-guide-dark, html[data-theme="dark"] #quelleEstLaChronologie .sw-guide-light { display: none; }
@@ -423,7 +385,6 @@
 		margin-bottom: 1rem;
 	}
 
-/* '시청각 타임라인은' 창의 넓은 카드 여백 */
 .sw-card-lg > .card-header {
 	padding-right: 2.75rem;
 	padding-left: 2.75rem;
@@ -431,7 +392,6 @@
 .sw-card-lg > .card-body {
 	padding: 2.75rem;
 }
-/* Summary 창의 단계 목록: 왼쪽 원 아이콘과 이어지는 세로선 */
 .sw-step {
 	position: relative;
 	display: flex;
@@ -466,7 +426,6 @@
 	border-radius: 50%;
 	font-weight: 600;
 }
-/* 아이콘 아래에서 다음 단계까지 잇는 선 */
 .sw-step .sw-step-content-wrapper::before {
 	content: "";
 	position: absolute;
@@ -487,11 +446,8 @@
 	font-weight: 600;
 }
 
-/* 노란 바탕의 '시청각 타임라인은' 글자는 다크 모드에서도 어둡게 */
 .sw-nav-wrap > .navbar-nav > .badge.bg-warning { color: #212529 !important; }
-/* 공통 상단 바는 폰 배치(css/timeline-mobile.css)에서만 보인다 */
 .sw-topbar { display: none; }
-/* 좁은 PC 창: 메뉴가 한 줄에 들어가게 줄이고, 여는 단추가 없으므로 접지 않는다. 파트 메뉴와 Summary 도 겹치지 않게 한다 */
 @media (max-width: 1199.98px) {
 	#partNav > .container { max-width: 94vw; }
 	#partNav .sw-nav-wrap .navbar-collapse { display: flex !important; flex: 0 1 auto; width: auto; margin-left: auto; background: none; }
@@ -503,9 +459,7 @@
 @media (max-width: 859.98px) {
 	#partNav .sw-nav-wrap .navbar-nav .nav-link { padding-right: .35rem; padding-left: .35rem; font-size: 13px; }
 }
-/* 첫 화면 문구가 낱말 중간에서 끊기지 않게 한다 */
 .new-header .display-3 { word-break: keep-all; }
-/* Summary·안내 창은 화면에 붙어 있는 영상·재생바(1018~1030)보다 위에 뜬다 */
 .modal { z-index: 1100; }
 .modal-backdrop { z-index: 1095; }
 .sw-video { isolation: isolate; }

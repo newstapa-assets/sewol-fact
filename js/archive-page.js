@@ -1,4 +1,21 @@
-// 데이터 아카이브 (archive.php inline script 이관)
+	const ARCHIVE_ICONS = {
+		'arrow-repeat': '<path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41zm-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9z"/><path fill-rule="evenodd" d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5.002 5.002 0 0 0 8 3zM3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.1z"/>',
+		'arrow-right': '<path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z"/>',
+		'arrow-up': '<path fill-rule="evenodd" d="M8 15a.5.5 0 0 0 .5-.5V2.707l3.146 3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 1 0 .708.708L7.5 2.707V14.5a.5.5 0 0 0 .5.5z"/>',
+		'camera-video': '<path fill-rule="evenodd" d="M0 5a2 2 0 0 1 2-2h7.5a2 2 0 0 1 1.983 1.738l3.11-1.382A1 1 0 0 1 16 4.269v7.462a1 1 0 0 1-1.406.913l-3.111-1.382A2 2 0 0 1 9.5 13H2a2 2 0 0 1-2-2V5zm11.5 5.175 3.5 1.556V4.269l-3.5 1.556v4.35zM2 4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h7.5a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1H2z"/>',
+		'file-earmark': '<path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5h-2z"/>',
+		folder: '<path d="M.54 3.87.5 3a2 2 0 0 1 2-2h3.672a2 2 0 0 1 1.414.586l.828.828A2 2 0 0 0 9.828 3h3.982a2 2 0 0 1 1.992 2.181l-.637 7A2 2 0 0 1 13.174 14H2.826a2 2 0 0 1-1.991-1.819l-.637-7a1.99 1.99 0 0 1 .342-1.31zM2.19 4a1 1 0 0 0-.996 1.09l.637 7a1 1 0 0 0 .995.91h10.348a1 1 0 0 0 .995-.91l.637-7A1 1 0 0 0 13.81 4H2.19zm4.69-1.707A1 1 0 0 0 6.172 2H2.5a1 1 0 0 0-1 .981l.006.139C1.72 3.042 1.95 3 2.19 3h5.396l-.707-.707z"/>',
+		image: '<path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/><path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z"/>',
+	};
+	document.body.insertAdjacentHTML('beforeend', '<svg style="display:none" aria-hidden="true">' + Object.keys(ARCHIVE_ICONS).map(function (name) {
+		return '<symbol id="ai-' + name + '" viewBox="0 0 16 16">' + ARCHIVE_ICONS[name] + '</symbol>';
+	}).join('') + '</svg>');
+	function archiveIconSvg(name) {
+		return '<svg width="1em" height="1em" fill="currentColor" aria-hidden="true"><use href="#ai-' + name + '"/></svg>';
+	}
+	function archiveIcon(name, cls) {
+		return '<i class="sw-icon ' + cls + '">' + archiveIconSvg(name) + '</i>';
+	}
 	
 	$(".navbar .navbar-nav a.nav-link").click(function(e) {
 		const anchor = $(this).attr('href');
@@ -176,7 +193,6 @@
 		if (globalCurrentDataId != newCurrentDataId) { 
 			globalCurrentDataId = newCurrentDataId;
 		}
-		// 폴더별 파일 수를 요청 하나로 묶어서 받는다 (폴더당 1요청 → 프록시 rate limit 503 유발)
 		const targets = [];
 		$('details.fileList li[data-fullpath]').each(function() {
 			targets.push({ id: $(this).data('id'), fullpath: $(this).data('fullpath') });
@@ -194,7 +210,6 @@
 				targets.forEach(function(t) {
 					var results_ = obj.results[t.fullpath];
 					if (results_ == null) return;
-					//over count 1000 Direct input
 					if (t.id == 'Mp2zQcLTKI3i') results_ = 3377;
 					if (t.id == 'h3m2xkmI3') results_ = 1367;
 					$("span.fileCount#" + t.id).text('(' + results_ + ')');
@@ -232,9 +247,9 @@
 						$("strong.fileTitle").text(parentTitle);
 						$('#subWrap .subTitleWrap b').text(parentTitle);
 						if(typeof value.children == 'undefined') {
-							fileListWrap += '<summary><i class="bi-folder text-body me-1"></i><strong> '+parentTitle+'</strong></summary><ul class="sw-list-py-1 list-unstyled ps-4"><li class="getFileDataTrigger" data-call="1a" data-path="'+value.path+'" data-fullpath="'+value.path+'" data-id="'+value.id+'" data-depth="2"><i class="bi-folder me-1"></i>'+parentTitle+'<span class="fileCount" id="'+value.id+'"></span></li></ul>';
+							fileListWrap += '<summary>'+archiveIcon('folder', 'text-body me-1')+'<strong> '+parentTitle+'</strong></summary><ul class="sw-list-py-1 list-unstyled ps-4"><li class="getFileDataTrigger" data-call="1a" data-path="'+value.path+'" data-fullpath="'+value.path+'" data-id="'+value.id+'" data-depth="2">'+archiveIcon('folder', 'me-1')+''+parentTitle+'<span class="fileCount" id="'+value.id+'"></span></li></ul>';
 						} else {
-							fileListWrap += '<summary data-call="1b" data-path="'+value.path+'" data-fullpath="'+value.path+'" data-id="'+value.id+'"><i class="bi-folder text-body me-1"></i><strong>'+parentTitle+'<span class="fileCount" id="'+value.id+'"></span></strong></summary>';
+							fileListWrap += '<summary data-call="1b" data-path="'+value.path+'" data-fullpath="'+value.path+'" data-id="'+value.id+'">'+archiveIcon('folder', 'text-body me-1')+'<strong>'+parentTitle+'<span class="fileCount" id="'+value.id+'"></span></strong></summary>';
 						}
 						
 						$('#subWrap .subDateWrap').text(navTitleClearly(value.title, "date"));
@@ -246,18 +261,18 @@
 						$.each(value.children, function( index2, value2 ) {
 							
 							if(typeof value2.children == 'undefined') {
-								fileListWrap += '<li class="getFileDataTrigger" data-call="2a" data-path="'+value2.path+'" data-fullpath="'+value.path+'/'+value2.path+'" data-id="'+value2.id+'" data-depth="2"><i class="bi-folder me-1"></i>'+value2.title+'<span class="fileCount" id="'+value2.id+'"></span></li>';	
+								fileListWrap += '<li class="getFileDataTrigger" data-call="2a" data-path="'+value2.path+'" data-fullpath="'+value.path+'/'+value2.path+'" data-id="'+value2.id+'" data-depth="2">'+archiveIcon('folder', 'me-1')+''+value2.title+'<span class="fileCount" id="'+value2.id+'"></span></li>';	
 							} else {
 								
-								fileListWrap += '<li class="getFileDataTrigger" data-call="2b" data-path="'+value2.path+'" data-fullpath="'+value.path+'/'+value2.path+'" data-id="'+value2.id+'"><summary><i class="bi-folder text-body me-1"></i>'+value2.title+'<span class="fileCount" id="'+value2.id+'"></span></summary><ul class="list-unstyled ps-4">';
+								fileListWrap += '<li class="getFileDataTrigger" data-call="2b" data-path="'+value2.path+'" data-fullpath="'+value.path+'/'+value2.path+'" data-id="'+value2.id+'"><summary>'+archiveIcon('folder', 'text-body me-1')+''+value2.title+'<span class="fileCount" id="'+value2.id+'"></span></summary><ul class="list-unstyled ps-4">';
 								$.each(value2.children, function( index3, value3 ) {
 									if(typeof value3.children == 'undefined') {
-										fileListWrap += '<li class="getFileDataTrigger" data-call="3a" data-path="'+value3.path+'" data-fullpath="'+value.path+'/'+value2.path+'/'+value3.path+'" data-id="'+value3.id+'" data-depth="3"><i class="bi-folder me-1"></i>'+value3.title+'<span class="fileCount" id="'+value3.id+'"></span></li>';	
+										fileListWrap += '<li class="getFileDataTrigger" data-call="3a" data-path="'+value3.path+'" data-fullpath="'+value.path+'/'+value2.path+'/'+value3.path+'" data-id="'+value3.id+'" data-depth="3">'+archiveIcon('folder', 'me-1')+''+value3.title+'<span class="fileCount" id="'+value3.id+'"></span></li>';	
 									} else {
 										
-										fileListWrap += '<li class="getFileDataTrigger" data-call="3b" data-path="'+value3.path+'" data-fullpath="'+value.path+'/'+value2.path+'/'+value3.path+'" data-id="'+value3.id+'"><summary><i class="bi-folder text-body me-1"></i>'+value3.title+'<span class="fileCount" id="'+value3.id+'"></summary><ul class="list-unstyled ps-4">';
+										fileListWrap += '<li class="getFileDataTrigger" data-call="3b" data-path="'+value3.path+'" data-fullpath="'+value.path+'/'+value2.path+'/'+value3.path+'" data-id="'+value3.id+'"><summary>'+archiveIcon('folder', 'text-body me-1')+''+value3.title+'<span class="fileCount" id="'+value3.id+'"></summary><ul class="list-unstyled ps-4">';
 										$.each(value3.children, function( index4, value4 ) {
-											fileListWrap += '<li class="getFileDataTrigger" data-call="4a" data-path="'+value4.path+'" data-fullpath="'+value.path+'/'+value2.path+'/'+value3.path+'/'+value4.path+'" data-id="'+value4.id+'" data-depth="4"><i class="bi-folder me-1"></i>'+value4.title+'<span class="fileCount" id="'+value4.id+'"></span></li>';	
+											fileListWrap += '<li class="getFileDataTrigger" data-call="4a" data-path="'+value4.path+'" data-fullpath="'+value.path+'/'+value2.path+'/'+value3.path+'/'+value4.path+'" data-id="'+value4.id+'" data-depth="4">'+archiveIcon('folder', 'me-1')+''+value4.title+'<span class="fileCount" id="'+value4.id+'"></span></li>';	
 										});	
 										fileListWrap += '</ul></li>';
 										
@@ -320,7 +335,6 @@
 	$('details.fileList').on('click', '.getFileDataTrigger', function(e) { 
 		e.stopPropagation();
 		
-		///
 		globalPath1 = "", globalPath2 = "", globalPath3 = "", globalPath4 = "";
 		const currentCall = $(this).data('call');
 		if (currentCall == "4a") {
@@ -360,7 +374,6 @@
 						
 						
 						$.each(obj.results, function( index, value ) { 
-							// console.log(obj.fullPath);
 							let _fileName = value;
 							_filetype = _fileName.split('.').pop().toLowerCase();
 							_fileName = _fileName.split('/').pop().replace('.pdf', '').replace('.NOPE', '').replace(/_/gi, " ").replace(/-/gi, " ");
@@ -387,8 +400,6 @@
 			}
 		});
 	});
-	/* ---------- 모달: PDF 본문을 글자로 먼저 보여 주고, 버튼으로 원본 PDF ----------
-	   본문은 검색 색인(ES)의 쪽별 글자(/api/archive/text). 글자가 없거나 불러오지 못하면 바로 원본 PDF. */
 	const DOC_CHUNK = 20;
 	const doc = { path: '', words: [], first: 0, last: 0, lastPage: 0, seq: 0, pdfUrl: '', pdfAt: 0, hasText: false, busy: false };
 	const $docModal = $('#exampleModalFullscreen');
@@ -397,7 +408,7 @@
 		if ($docModal.find('.docText').length) return;
 		$docModal.find('.modal-body').prepend(
 			'<div class="docText">' +
-				'<button type="button" class="btn btn-sm docGoSummary" hidden><i class="bi-arrow-up me-1"></i>요약 보기</button>' +
+				'<button type="button" class="btn btn-sm docGoSummary" hidden>'+archiveIcon('arrow-up', 'me-1')+'요약 보기</button>' +
 				'<div class="docSummaryWrap"></div>' +
 				'<div class="text-center"><button type="button" class="btn btn-outline-secondary btn-sm docPrev" hidden>이전 쪽 보기</button></div>' +
 				'<div class="docPages"></div>' +
@@ -415,7 +426,6 @@
 		const re = new RegExp('(' + doc.words.map(function (w) { return docEsc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')', 'g');
 		return html.replace(re, '<mark>$1</mark>');
 	}
-	// 문서 요약 상자 (서버가 ES_PDF_SUMMARY=1 일 때만 summary 를 줌)
 	function docSummaryHtml(m) {
 		if (!m || !m.summary) return '';
 		const meta = [m.doctype && m.doctype.length ? m.doctype[m.doctype.length - 1] : '', m.date ? m.date.replace(/-/g, '. ') + '.' : ''].filter(Boolean).join(' · ');
@@ -426,7 +436,6 @@
 		if (m.points && m.points.length) h += '<ul>' + m.points.map(function (t) { return '<li>' + docEsc(t) + '</li>'; }).join('') + '</ul>';
 		return h + '</div></details>';
 	}
-	// 검색 결과에서 열어 검색어 쪽으로 내려간 경우, 위에 있는 요약으로 돌아가는 버튼 (요약이 화면 밖일 때만)
 	function docSummaryButton() {
 		const sum = $docModal.find('.docSummary')[0];
 		const body = $docModal.find('.modal-body')[0];
@@ -438,9 +447,9 @@
 		let h = '<section class="docPage" data-page="' + p.page + '">' +
 			'<div class="docPageHead"><span>' + p.page + ' / ' + doc.lastPage + '쪽</span>' +
 			'<button type="button" class="btn btn-link btn-sm p-0 docPagePdf" data-page="' + p.page + '">이 쪽 원본 보기</button></div>';
-		if (p.image) h += '<p class="docImage"><i class="bi-image me-1"></i>[이미지 · 원본 확인 요망]</p>';
+		if (p.image) h += '<p class="docImage">'+archiveIcon('image', 'me-1')+'[이미지 · 원본 확인 요망]</p>';
 		if (p.text.trim()) h += '<div class="docPageText">' + docMark(docEsc(p.text)) + '</div>';
-		else if (!p.image) h += '<p class="docImage"><i class="bi-file-earmark me-1"></i>[글자를 읽지 못한 쪽 · 원본 확인 요망]</p>';
+		else if (!p.image) h += '<p class="docImage">'+archiveIcon('file-earmark', 'me-1')+'[글자를 읽지 못한 쪽 · 원본 확인 요망]</p>';
 		return h + '</section>';
 	}
 	function docButtons() {
@@ -452,7 +461,6 @@
 		if (el) el.scrollIntoView({ block: 'start' });
 		docSummaryButton();
 	}
-	// place: 'replace' | 'append' | 'prepend'
 	function docLoad(params, place, then) {
 		const seq = doc.seq;
 		doc.busy = true;
@@ -482,7 +490,7 @@
 				} else if (place === 'prepend') {
 					const before = body.scrollHeight;
 					$pages.prepend(html);
-					body.scrollTop += body.scrollHeight - before;   // 보던 자리 유지
+					body.scrollTop += body.scrollHeight - before;
 				} else {
 					$pages.html(html);
 					body.scrollTop = 0;
@@ -509,7 +517,6 @@
 		$docModal.find('.docText').show();
 		$docModal.find('.docToggle').text('원본 PDF 보기');
 	}
-	// 원본 PDF (page 가 있으면 그 쪽). 받은 링크는 10분 유효라 9분이 지나면 다시 받는다
 	function docShowPdf(page) {
 		const seq = doc.seq;
 		$docModal.find('.docText').hide();
@@ -550,7 +557,6 @@
 
 		doc.seq++;
 		$.extend(doc, { path: filePath, first: 0, last: 0, lastPage: 0, pdfUrl: '', pdfAt: 0, hasText: false, busy: false });
-		// 검색 결과 목록에서 연 경우만 검색어 표시 (앞의 '영상:' 같은 종류 접두어는 뺌)
 		doc.words = [];
 		if ($t.closest('.searchResultsListObjectsWrap').length && searchLastWord) {
 			doc.words = searchLastWord.normalize('NFC').replace(/^(영상|자막|장면|받아쓰기|사진|문서|PDF)\s*[:：]\s*/, '').split(/\s+/).filter(function (w) { return w.length >= 2; });
@@ -564,7 +570,7 @@
 			const hit = obj.hitPage;
 			if (!hit || hit <= 1) return;
 			if (hit <= doc.last) return docScrollTo(hit);
-			docLoad({ start: Math.max(1, hit - 1) }, 'replace', function () { docScrollTo(hit); });   // 검색어가 처음 나오는 쪽으로
+			docLoad({ start: Math.max(1, hit - 1) }, 'replace', function () { docScrollTo(hit); });
 		});
 	});
 	$docModal.on('hidden.bs.modal', function (e) {
@@ -591,7 +597,6 @@
 	$(document).on('click', '#exampleModalFullscreen .docPrev', function () {
 		if (!doc.busy) docLoad({ start: Math.max(1, doc.first - DOC_CHUNK), end: doc.first }, 'prepend');
 	});
-	// 끝까지 내리면 다음 쪽을 이어서 불러옴
 	$docModal.find('.modal-body').on('scroll', function () {
 		docSummaryButton();
 		if (doc.busy || !doc.hasText || doc.last >= doc.lastPage || !$docModal.find('.docText').is(':visible')) return;
@@ -650,18 +655,16 @@
 			
 			
 	});
-	/* ---------- 아카이브 검색 (debounce + race guard) ---------- */
-	const SEARCH_DEBOUNCE_MS = 300;   // 타이핑 멈춘 뒤 대기시간
-	const SEARCH_COMPOSING_MS = 600;  // 한글 조합 중에는 더 여유있게
-	const SEARCH_MIN_LENGTH  = 2;     // 최소 검색 글자수
+	const SEARCH_DEBOUNCE_MS = 300;
+	const SEARCH_COMPOSING_MS = 600;
+	const SEARCH_MIN_LENGTH  = 2;
 	
-	let searchTimer   = null;         // debounce 타이머
-	let searchXHR     = null;         // 진행 중인 요청
-	let searchSeq     = 0;            // 요청 일련번호 (stale 응답 폐기용)
-	let searchLastWord = "";          // 직전 검색어 (중복 요청 방지)
-	let isComposing   = false;        // 한글 IME 조합 중 여부
+	let searchTimer   = null;
+	let searchXHR     = null;
+	let searchSeq     = 0;
+	let searchLastWord = "";
+	let isComposing   = false;
 	
-	/* ---------- 영상 공식 녹취 자막 검색 (서버가 ES_VIDEO_SEARCH=1 일 때만 결과를 줌) ---------- */
 	const VIDEO_SHOW = 10;
 	let videoHits = [];
 	function videoEnsureMarkup() {
@@ -688,13 +691,13 @@
 		const $w = $('.searchResultsWrap .videoResults');
 		if (!obj.results.length) { $w.prop('hidden', true).html(''); return; }
 		const list = showAll ? obj.results : obj.results.slice(0, VIDEO_SHOW);
-		let h = '<h5 class="mb-2"><i class="bi-camera-video me-1"></i>영상 공식 녹취 자막 <span class="fileCount">(' + obj.total.toLocaleString('en-US') + (obj.truncated ? '+' : '') + ')</span></h5>' +
+		let h = '<h5 class="mb-2">'+archiveIcon('camera-video', 'me-1')+'영상 공식 녹취 자막 <span class="fileCount">(' + obj.total.toLocaleString('en-US') + (obj.truncated ? '+' : '') + ')</span></h5>' +
 			'<p class="small text-muted mb-2">119·122·관제(VTS)·무전 등 공식 녹취록 자막입니다. 실제 시각 순이며, 누르면 그 장면부터 재생합니다.</p><ul class="list-unstyled videoHitList">';
 		list.forEach(function (x, i) {
 			h += '<li class="videoHit' + (x.play ? ' pointer' : '') + '" data-i="' + i + '">' +
 				'<span class="videoHitTime">' + videoTime(x) + '</span>' +
 				'<span class="videoHitBody"><span class="videoHitSrc">' + videoSource(x) + (x.also.length ? ' <span class="text-muted">(같은 교신이 다른 영상 ' + x.also.length + '곳에도)</span>' : '') + '</span>' +
-				'<span class="videoHitText">' + x.snippet + '</span></span></li>';   // snippet 은 서버(ES)가 HTML 이스케이프 + <mark> 만 넣은 것
+				'<span class="videoHitText">' + x.snippet + '</span></span></li>';
 		});
 		h += '</ul>';
 		if (!showAll && obj.results.length > VIDEO_SHOW) h += '<button type="button" class="btn btn-outline-secondary btn-sm videoMore">' + (obj.results.length - VIDEO_SHOW) + '건 더 보기</button>';
@@ -739,7 +742,6 @@
 		});
 	});
 
-	// 검색 결과 트리 노드 아래 파일 수 (하위 폴더 포함). 파일은 문자열, 폴더는 객체·배열
 	function countSearchFiles(node) {
 		if (typeof node === 'string') return 1;
 		let n = 0;
@@ -754,18 +756,18 @@
 		let fileListWrap = "";
 		fileListWrap += '<summary data-path="" data-id=""></summary>';
 		$.each(obj.results, function(key, row) {
-			fileListWrap += '<summary data-path="'+key+'" data-depth="1"><i class="bi-folder text-body me-1"></i><strong> '+getTheTitle(key)+searchFileCount(row)+'</strong></summary>';
+			fileListWrap += '<summary data-path="'+key+'" data-depth="1">'+archiveIcon('folder', 'text-body me-1')+'<strong> '+getTheTitle(key)+searchFileCount(row)+'</strong></summary>';
 			fileListWrap += '<ul class="sw-list-py-1 list-unstyled ps-4">';
 			$.each(row, function( key2, row2 ) {
-				if (typeof row2 === 'string') return;   // 기관 폴더 바로 아래 파일: 이 트리는 폴더만 그림
-				fileListWrap += '<li class="getSearchFileDataTrigger" data-path1="'+key+'" data-path2="'+key2+'" data-depth="2"><i class="bi-folder me-1"></i> '+getTheTitle(key2)+searchFileCount(row2)+'</li>';
+				if (typeof row2 === 'string') return;
+				fileListWrap += '<li class="getSearchFileDataTrigger" data-path1="'+key+'" data-path2="'+key2+'" data-depth="2">'+archiveIcon('folder', 'me-1')+' '+getTheTitle(key2)+searchFileCount(row2)+'</li>';
 				fileListWrap += '<ul class="sw-list-py-1 list-unstyled ps-4">';
 				$.each(row2, function( key3, row3 ) {
 					if (isNaN(key3)) {
-						fileListWrap += '<li class="getSearchFileDataTrigger" data-path1="'+key+'" data-path2="'+key2+'" data-path3="'+key3+'" data-depth="3"><i class="bi-folder me-1"></i> '+getTheTitle(key3)+searchFileCount(row3)+'</li>';
+						fileListWrap += '<li class="getSearchFileDataTrigger" data-path1="'+key+'" data-path2="'+key2+'" data-path3="'+key3+'" data-depth="3">'+archiveIcon('folder', 'me-1')+' '+getTheTitle(key3)+searchFileCount(row3)+'</li>';
 						fileListWrap += '<ul class="sw-list-py-1 list-unstyled ps-4">';
 						$.each(row3, function( key4, row4 ) {
-							if (isNaN(key4)) fileListWrap += '<li class="getSearchFileDataTrigger" data-path1="'+key+'" data-path2="'+key2+'" data-path3="'+key3+'" data-path4="'+key4+'" data-depth="4"><i class="bi-folder me-1"></i> '+getTheTitle(key4)+searchFileCount(row4)+'</li>';
+							if (isNaN(key4)) fileListWrap += '<li class="getSearchFileDataTrigger" data-path1="'+key+'" data-path2="'+key2+'" data-path3="'+key3+'" data-path4="'+key4+'" data-depth="4">'+archiveIcon('folder', 'me-1')+' '+getTheTitle(key4)+searchFileCount(row4)+'</li>';
 						});
 						fileListWrap += '</ul>';
 					}
@@ -782,10 +784,10 @@
 		const $icon = $('#searchSubmitIcon');
 		if (on) {
 			$btn.prop('disabled', true).attr('aria-busy', 'true');
-			$icon.removeClass('bi-arrow-right').addClass('bi-arrow-repeat icon-spin');
+			$icon.attr('class', 'sw-icon icon-spin').html(archiveIconSvg('arrow-repeat'));
 		} else {
 			$btn.prop('disabled', false).removeAttr('aria-busy');
-			$icon.removeClass('bi-arrow-repeat icon-spin').addClass('bi-arrow-right');
+			$icon.attr('class', 'sw-icon').html(archiveIconSvg('arrow-right'));
 		}
 	}
 
@@ -798,11 +800,9 @@
 	}
 	
 	function runArchiveSearch(searchWord) {
-		// 같은 검색어면 재요청하지 않음
 		if (searchWord === searchLastWord) return;
 		searchLastWord = searchWord;
 	
-		// 진행 중이던 이전 요청은 취소
 		if (searchXHR) { searchXHR.abort(); searchXHR = null; }
 	
 		const mySeq = ++searchSeq;
@@ -826,7 +826,7 @@
 			dataType: 'text',
 			type: 'POST',
 			success: function(data) {
-				if (mySeq !== searchSeq) return;   // 늦게 도착한 옛 응답 폐기
+				if (mySeq !== searchSeq) return;
 				let obj;
 				try { obj = JSON.parse(data); }
 				catch (e) {
@@ -846,7 +846,7 @@
 				$("details.searchResultsfileList").html('<summary class="text-muted">일시적인 오류입니다. 잠시 후 다시 시도해 주세요.</summary>');
 			},
 			complete: function() {
-				if (mySeq !== searchSeq) return;   // 취소된 옛 요청은 무시
+				if (mySeq !== searchSeq) return;
 				searchXHR = null;
 				setSearchLoading(false);
 			}
@@ -860,7 +860,7 @@
 	
 		if (searchWord.length < SEARCH_MIN_LENGTH) {
 			if (searchXHR) { searchXHR.abort(); searchXHR = null; }
-			searchSeq++;                 // 대기 중이던 응답 무효화
+			searchSeq++;
 			searchLastWord = "";
 			setSearchLoading(false);
 			resetSearchView();
@@ -882,12 +882,10 @@
 			scheduleArchiveSearch(false);
 		})
 		.on('input', function() {
-			// 조합 중에도 반드시 타이머를 리셋한다.
-			// (여기서 return 하면 직전 음절의 타이머가 살아남아 타이핑 도중 검색이 나감)
 			scheduleArchiveSearch(false);
 		})
 		.on('keydown', function(e) {
-			if (e.key === 'Enter') {      // Enter는 기다리지 않고 즉시 검색
+			if (e.key === 'Enter') {
 				e.preventDefault();
 				clearTimeout(searchTimer);
 				scheduleArchiveSearch(true);
