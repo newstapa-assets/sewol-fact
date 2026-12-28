@@ -331,11 +331,12 @@
 	.aisSignalNotice {
 		display: none;
 		position: absolute; 
-		top: 350px;
+		top: 56%;
 		left: 50%;
 		transform: translate(-50%, -50%);
-		font-size: 2rem;
+		font-size: 1.5rem;
 		font-weight: bold;
+		white-space: nowrap;
 		color: #000;
 	}
 	.minioWrapChild {
@@ -371,6 +372,39 @@
 		margin-bottom: 2rem;
 
 	}
+	/* 이용 방법: PC·휴대전화 그림 중 하나, 밝은·어두운 그림 중 하나만 보인다 */
+	.sw-guide-m { display: none; }
+	#quelleEstLaChronologie .sw-guide-pc img { width: 100% !important; }
+	#quelleEstLaChronologie .sw-guide-dark, html[data-theme="dark"] #quelleEstLaChronologie .sw-guide-light { display: none; }
+	html[data-theme="dark"] #quelleEstLaChronologie .sw-guide-dark { display: block; }
+	.sw-guide-pc ol, .sw-guide-m ol { list-style: none; counter-reset: guide; margin: 0 0 3rem; padding: 0; }
+	.sw-guide-pc li, .sw-guide-m li {
+		counter-increment: guide;
+		position: relative;
+		margin-bottom: .9rem;
+		padding-left: 40px;
+		font-size: 1.1rem;
+		line-height: 1.5;
+	}
+	.sw-guide-pc li::before, .sw-guide-m li::before {
+		content: counter(guide);
+		position: absolute;
+		top: 0;
+		left: 0;
+		display: grid;
+		place-items: center;
+		width: 26px;
+		height: 26px;
+		border: 2px solid #fff;
+		border-radius: 50%;
+		background: #21325b;
+		box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+		color: #fff;
+		font-size: 14px;
+		font-weight: 700;
+		line-height: 1;
+	}
+	.sw-guide-pc li b, .sw-guide-m li b { display: block; }
 	.tooltip-inner {
 		text-align: left;
 		white-space: pre;
@@ -455,17 +489,19 @@
 
 /* 노란 바탕의 '시청각 타임라인은' 글자는 다크 모드에서도 어둡게 */
 .sw-nav-wrap > .navbar-nav > .badge.bg-warning { color: #212529 !important; }
+/* 공통 상단 바는 폰 배치(css/timeline-mobile.css)에서만 보인다 */
+.sw-topbar { display: none; }
 /* 좁은 PC 창: 메뉴가 한 줄에 들어가게 줄이고, 여는 단추가 없으므로 접지 않는다. 파트 메뉴와 Summary 도 겹치지 않게 한다 */
 @media (max-width: 1199.98px) {
-	#header > .container { max-width: 94vw; }
-	.sw-nav-wrap .navbar-collapse { display: flex !important; flex: 0 1 auto; width: auto; margin-left: auto; background: none; }
-	.sw-nav-wrap .navbar-nav { flex-direction: row; align-items: center; padding: 0; }
-	.sw-nav-wrap .navbar-nav .nav-item:not(:last-child) { margin-right: 0; }
-	.sw-nav-wrap .navbar-nav .nav-link { padding: 1.1rem .5rem .6rem; font-size: 14px; white-space: nowrap; }
+	#partNav > .container { max-width: 94vw; }
+	#partNav .sw-nav-wrap .navbar-collapse { display: flex !important; flex: 0 1 auto; width: auto; margin-left: auto; background: none; }
+	#partNav .sw-nav-wrap .navbar-nav { flex-direction: row; align-items: center; padding: 0; }
+	#partNav .sw-nav-wrap .navbar-nav .nav-item:not(:last-child) { margin-right: 0; }
+	#partNav .sw-nav-wrap .navbar-nav .nav-link { padding: 1.1rem .5rem .6rem; font-size: 14px; white-space: nowrap; }
 	.tl-media { padding-top: 0 !important; }
 }
 @media (max-width: 859.98px) {
-	.sw-nav-wrap .navbar-nav .nav-link { padding-right: .35rem; padding-left: .35rem; font-size: 13px; }
+	#partNav .sw-nav-wrap .navbar-nav .nav-link { padding-right: .35rem; padding-left: .35rem; font-size: 13px; }
 }
 /* 첫 화면 문구가 낱말 중간에서 끊기지 않게 한다 */
 .new-header .display-3 { word-break: keep-all; }

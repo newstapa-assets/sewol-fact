@@ -7,6 +7,7 @@
 	--m-bar-h: 48px;
 	--m-ruler-h: 30px;
 	--m-pad: 14px;
+	--m-top-h: 64px;
 }
 @supports (height: 1svh) {
 	/* 주소창이 접힐 때 영상 크기가 흔들리지 않게 한다 */
@@ -24,8 +25,9 @@
 .tl-track, .tl-track > .row, .tl-track > .row > .col-12, #myTimeline, .tt-head { display: contents; }
 .tl-clock { display: none; }
 
+.sw-topbar { order: 0; }
 .new-header { order: 1; }
-#header { order: 2; }
+#partNav { order: 2; }
 .videoPlayer0Wrap { order: 3; }
 .tt-corner { order: 4; }
 .tt-seek { order: 5; }
@@ -42,62 +44,68 @@
 
 /* ---------- 첫 화면 ---------- */
 .new-header {
-	height: 46vh;
-	min-height: 260px;
+	height: calc(46vh - var(--m-top-h));
+	min-height: 240px;
 	background: #20272b url("../assets/img/hero-mobile.jpg") center / cover no-repeat;
 }
 .new-header video { display: none; }
 .new-header .display-3 { padding: 0 10px; font-size: 1.55rem; line-height: 1.5; word-break: keep-all; }
+/* 세월호 로고는 바로 위 상단 바에 있다 */
+.logo-wrap .swf-1_logo { display: none; }
 .logo-wrap i { font-size: 26px; }
 
-/* ---------- 메뉴: 사이트 메뉴, 파트, 설명 순서로 세 줄 ---------- */
-#header { padding: 6px 0 10px; }
-#header > .container { max-width: 100%; padding: 0 var(--m-pad); }
-#header .navbar-collapse {
-	display: flex !important;
-	flex: 1 1 0;
-	width: auto;
-	background: none;
-}
-#header .navbar-collapse .navbar-nav { flex-direction: row; gap: 14px; padding: 0; }
-#header .navbar-collapse .nav-link { padding: 10px 0; font-size: 13px; letter-spacing: -.02em; white-space: nowrap; }
-.sw-nav-wrap > .navbar-nav {
-	order: 7;
+/* ---------- 상단 바: /QF, /archive 와 같은 것(views/partials/site-header.ejs) ---------- */
+.sw-topbar { display: block; }
+/* 펼친 메뉴와 화면 모드 목록이 영상(1020)에 가리지 않게 한다 */
+.sw-topbar .navbar { z-index: 1031; }
+html:not([data-theme="dark"]) .sw-topbar .navbar-nav .nav-link:not(.active) { color: #1e2022; }
+
+/* ---------- 파트 탭과 설명 단추 ---------- */
+#partNav { padding: 0; }
+#partNav > .container { max-width: 100%; padding: 0; }
+#partNav .sw-nav-wrap .navbar-collapse, #partNav .themeToggle { display: none !important; }
+#partNav .sw-nav-wrap > .navbar-nav {
 	flex: 0 0 100%;
 	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 8px 6px;
-	padding: 6px 0 0;
+	grid-template-columns: repeat(6, 1fr);
+	padding: 0;
 }
-.sw-nav-wrap > .navbar-nav > .nav-item { display: contents; }
-.sw-nav-wrap > .navbar-nav .nav-link {
+#partNav .nav-item { display: contents; }
+#partNav .navbar-nav .nav-link {
 	grid-row: 1;
+	grid-column: span 2;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	min-height: 42px;
-	padding: 4px;
-	border: 1px solid rgba(119, 119, 136, .35);
-	border-radius: 8px;
-	font-size: 14px;
+	min-height: 50px;
+	padding: 0 4px;
+	box-shadow: inset 0 -1px 0 var(--sw-border, #ddd);
+	font-size: 15px;
 	font-weight: 600;
 	letter-spacing: -.02em;
 	white-space: nowrap;
 }
-.sw-nav-wrap > .navbar-nav .nav-link.active { border-color: #ff733c; }
-.sw-nav-wrap > .navbar-nav .badge {
+#partNav .navbar-nav .nav-link.active { box-shadow: inset 0 -3px 0 #ff733c; }
+#partNav .navbar-nav .badge, #partNav .navbar-nav > .badge.bg-warning {
 	grid-row: 2;
+	grid-column: span 3;
 	position: static;
-	justify-self: start;
-	display: inline-flex;
+	display: flex;
 	align-items: center;
-	min-height: 32px;
+	justify-content: center;
+	gap: 6px;
+	min-height: 44px;
 	margin: 0 !important;
-	padding: 4px 12px;
-	border-radius: 999px;
-	font-size: 12px;
+	padding: 0 8px;
+	border-radius: 0 !important;
+	background: none !important;
+	color: var(--sw-muted, #677788) !important;
+	font-size: 13px;
+	font-weight: 500;
 }
-.sw-nav-wrap > .navbar-nav > .badge { grid-column: 2 / 4; }
+#partNav .navbar-nav > .badge { box-shadow: inset 1px 0 0 var(--sw-border, #ddd); }
+#partNav .navbar-nav .badge i { margin: 0; font-size: 14px; }
+#partNav .navbar-nav > .badge::before { content: "\f431"; font-family: "bootstrap-icons"; font-size: 14px; font-weight: 400; }
 
 /* ---------- 영상: 화면 위에 붙어 있는다 ---------- */
 .videoPlayer0Wrap {
@@ -222,9 +230,9 @@ html[data-theme="dark"] .sw-map { background: var(--sw-surface); }
 .sw-coord .sw-speed { color: #d9531e; font-size: 17px; font-weight: 700; }
 html[data-theme="dark"] .sw-coord .sw-speed { color: #ff8a5c; }
 .aisSignalNotice {
-	top: 50%;
+	/* 좌표 네 줄(가운데 정렬) 바로 아래 */
+	top: calc(50% + 48px);
 	left: calc(44.5% + var(--m-pad));
-	margin-top: 26px;
 	transform: none;
 	color: var(--sw-text, #343a40);
 	font-size: 14px;
@@ -349,6 +357,10 @@ html[data-theme="dark"] .sw-coord .sw-speed { color: #ff8a5c; }
 .sw-card-lg > .card-header { padding-right: 1.1rem; padding-left: 1.1rem; }
 .sw-card-lg > .card-body { padding: 1.1rem; }
 #quelleEstLaChronologie img { width: 100% !important; }
+.sw-guide-pc { display: none; }
+.sw-guide-m { display: block; }
+#quelleEstLaChronologie .sw-guide-m img { max-width: 340px; }
+.sw-guide-m li { font-size: 1rem; }
 .sw-notice { bottom: calc(76px + env(safe-area-inset-bottom)); width: max-content; max-width: calc(100vw - 32px); }
 
 /* ---------- 가로로 든 휴대전화: 영상이 첫 화면을 채우고, 내리면 재생 줄만 남는다 ---------- */
@@ -359,7 +371,7 @@ html[data-theme="dark"] .sw-coord .sw-speed { color: #ff8a5c; }
 	.tt-ruler { top: var(--m-bar-h); }
 	.tl-issues li { scroll-margin-top: var(--m-bar-h); }
 	.sw-video.has-sub .mainBackgroundVideo, .sw-video.has-sub .sw-video-back { width: 24%; }
-	.new-header { height: 70vh; min-height: 0; }
+	.new-header { height: calc(70vh - var(--m-top-h)); min-height: 0; }
 }
 @supports (height: 1svh) {
 	@media (orientation: landscape) and (max-height: 500px) {
