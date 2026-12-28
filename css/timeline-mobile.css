@@ -1,0 +1,368 @@
+/* 시청각 타임라인: 휴대전화·세로 태블릿·아주 좁은 창의 배치.
+   적용 조건은 views/pages/timeline-v2.ejs 의 <link media> 하나로 정하고, js/timeline-v2.js 도 그 값을 읽어 쓴다.
+   감싸는 상자를 display: contents 로 풀어 모든 조각을 main 바로 아래에 세로로 놓는다.
+   그래야 영상과 재생 줄이 페이지 끝까지 화면 위에 붙어 있는다(sticky 는 부모 상자를 벗어나지 못한다). */
+:root {
+	--m-video-h: min(56.25vw, 44vh);
+	--m-bar-h: 48px;
+	--m-ruler-h: 30px;
+	--m-pad: 14px;
+}
+@supports (height: 1svh) {
+	/* 주소창이 접힐 때 영상 크기가 흔들리지 않게 한다 */
+	:root { --m-video-h: min(56.25vw, 44svh); }
+}
+.container, .container-lg, .container-md, .container-sm, .container-xl, .container-xxl { max-width: 100%; }
+
+#content {
+	display: flex;
+	flex-flow: row wrap;
+	align-content: flex-start;
+}
+#content > * { flex: 0 0 100%; min-width: 0; }
+.tl-media, .tl-media > .row,
+.tl-track, .tl-track > .row, .tl-track > .row > .col-12, #myTimeline, .tt-head { display: contents; }
+.tl-clock { display: none; }
+
+.new-header { order: 1; }
+#header { order: 2; }
+.videoPlayer0Wrap { order: 3; }
+.tt-corner { order: 4; }
+.tt-seek { order: 5; }
+.animationWrap { order: 6; }
+.tl-tabs { order: 7; }
+.tt-ruler { order: 8; }
+.tt-body, .tl-issues { order: 9; }
+.videoPlayer0Wrap, .animationWrap, .tl-tabs, .tt-ruler, .tt-body, .tl-issues {
+	flex: 0 0 100%;
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+}
+
+/* ---------- 첫 화면 ---------- */
+.new-header {
+	height: 46vh;
+	min-height: 260px;
+	background: #20272b url("../assets/img/hero-mobile.jpg") center / cover no-repeat;
+}
+.new-header video { display: none; }
+.new-header .display-3 { padding: 0 10px; font-size: 1.55rem; line-height: 1.5; word-break: keep-all; }
+.logo-wrap i { font-size: 26px; }
+
+/* ---------- 메뉴: 사이트 메뉴, 파트, 설명 순서로 세 줄 ---------- */
+#header { padding: 6px 0 10px; }
+#header > .container { max-width: 100%; padding: 0 var(--m-pad); }
+#header .navbar-collapse {
+	display: flex !important;
+	flex: 1 1 0;
+	width: auto;
+	background: none;
+}
+#header .navbar-collapse .navbar-nav { flex-direction: row; gap: 14px; padding: 0; }
+#header .navbar-collapse .nav-link { padding: 10px 0; font-size: 13px; letter-spacing: -.02em; white-space: nowrap; }
+.sw-nav-wrap > .navbar-nav {
+	order: 7;
+	flex: 0 0 100%;
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 8px 6px;
+	padding: 6px 0 0;
+}
+.sw-nav-wrap > .navbar-nav > .nav-item { display: contents; }
+.sw-nav-wrap > .navbar-nav .nav-link {
+	grid-row: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 42px;
+	padding: 4px;
+	border: 1px solid rgba(119, 119, 136, .35);
+	border-radius: 8px;
+	font-size: 14px;
+	font-weight: 600;
+	letter-spacing: -.02em;
+	white-space: nowrap;
+}
+.sw-nav-wrap > .navbar-nav .nav-link.active { border-color: #ff733c; }
+.sw-nav-wrap > .navbar-nav .badge {
+	grid-row: 2;
+	position: static;
+	justify-self: start;
+	display: inline-flex;
+	align-items: center;
+	min-height: 32px;
+	margin: 0 !important;
+	padding: 4px 12px;
+	border-radius: 999px;
+	font-size: 12px;
+}
+.sw-nav-wrap > .navbar-nav > .badge { grid-column: 2 / 4; }
+
+/* ---------- 영상: 화면 위에 붙어 있는다 ---------- */
+.videoPlayer0Wrap {
+	position: sticky;
+	top: 0;
+	z-index: 1020;
+	height: var(--m-video-h);
+	border: 0;
+	background: #000;
+}
+.sw-video, .sw-video .plyr, .sw-video .plyr__video-wrapper { height: 100%; }
+.sw-video .plyr { min-width: 0; }
+.sw-video .plyr__video-wrapper { aspect-ratio: auto; }
+/* 소스 영상이 열리면 그쪽이 화면을 채우고, 본영상은 왼쪽 위 작은 창으로 줄어든다 */
+.minioWrapChild {
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	transform: none;
+}
+.minioWrap .plyr--video { height: 100%; border: 0; }
+.minioWrap video { width: 100%; height: 100%; object-fit: contain; }
+.sw-video.has-sub .mainBackgroundVideo {
+	top: 8px;
+	left: 8px;
+	z-index: 3;
+	width: 32%;
+	max-width: 220px;
+	height: auto;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	border-radius: 6px;
+	box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .85), 0 3px 12px rgba(0, 0, 0, .5);
+}
+/* 작은 창 위의 투명 단추: 누르면 본영상으로 돌아간다 */
+.sw-video.has-sub .sw-video-back {
+	position: absolute;
+	top: 8px;
+	left: 8px;
+	z-index: 4;
+	display: block;
+	width: 32%;
+	max-width: 220px;
+	aspect-ratio: 16 / 9;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: none;
+}
+.minioWrap .closeMark {
+	top: 6px;
+	right: 6px;
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, .6);
+	color: #fff;
+	font-size: 15px;
+}
+.minioWrap .labelSticker {
+	top: 12px;
+	right: 54px;
+	max-width: calc(68% - 76px);
+	padding: 4px 9px;
+	overflow: hidden;
+	border-radius: 4px;
+	font-size: 12px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* ---------- 재생 줄: 영상 바로 아래 한 줄 ---------- */
+.tt-corner, .tt-seek {
+	position: sticky;
+	top: var(--m-video-h);
+	z-index: 1019;
+	box-sizing: border-box;
+	height: var(--m-bar-h);
+	background: var(--tt-surface);
+	border-bottom: 1px solid var(--tt-border);
+}
+.tt-corner { flex: 0 0 136px; gap: 2px; padding-left: 4px; }
+.tt-seek { flex: 0 0 calc(100% - 136px); padding: 0 18px 0 10px; }
+.tt-seek .noUi-handle { right: -15px !important; width: 30px !important; height: 28px !important; }
+/* 손잡이 둘레를 넓게 잡을 수 있게 한다 */
+.tt-seek .noUi-touch-area { position: absolute; inset: -10px -12px; width: auto; height: auto; }
+.tt-play { flex: none; width: 44px; height: 44px; }
+.tt-clock { visibility: visible; font-size: 16px; }
+.tt-spin {
+	position: absolute;
+	top: 50%;
+	left: 26px;
+	margin: -9px 0 0 -9px;
+}
+.tt-corner:has(.tt-spin:not([hidden])) .tt-play i { opacity: 0; }
+
+/* ---------- 지도와 위치: 왼쪽 지도, 오른쪽 글자 ---------- */
+.animationWrap { height: auto; }
+.sw-map { height: auto; aspect-ratio: 577 / 288; max-height: 260px; width: 100%; overflow: hidden; background: #fff; }
+html[data-theme="dark"] .sw-map { background: var(--sw-surface); }
+.sw-map swf-player { width: auto !important; height: 100% !important; aspect-ratio: 577 / 649; }
+.sw-gauge { display: none; }
+.sw-coord, html[data-theme="dark"] .sw-coord {
+	top: 50%;
+	bottom: auto;
+	left: calc(44.5% + var(--m-pad));
+	padding: 0;
+	transform: translateY(-50%);
+	background: none;
+	color: var(--sw-text, #343a40);
+	font-size: 14px;
+	line-height: 1.65;
+}
+.sw-coord br { display: none; }
+.sw-coord span { display: block; }
+.sw-coord .sw-date { color: var(--sw-muted, #6b727b); font-size: 13px; }
+.sw-coord .sw-speed { color: #d9531e; font-size: 17px; font-weight: 700; }
+html[data-theme="dark"] .sw-coord .sw-speed { color: #ff8a5c; }
+.aisSignalNotice {
+	top: 50%;
+	left: calc(44.5% + var(--m-pad));
+	margin-top: 26px;
+	transform: none;
+	color: var(--sw-text, #343a40);
+	font-size: 14px;
+}
+
+/* ---------- 보기 전환 ---------- */
+.tl-tabs {
+	display: flex;
+	background: var(--tt-surface);
+	border-top: 1px solid var(--tt-border);
+	border-bottom: 1px solid var(--tt-border);
+}
+.tl-tabs button {
+	flex: 1;
+	min-height: 46px;
+	border: 0;
+	border-bottom: 3px solid transparent;
+	background: none;
+	color: var(--tt-muted);
+	font-size: 14px;
+	font-weight: 600;
+}
+.tl-tabs button b { margin-left: 2px; font-weight: 400; }
+.tl-tabs button[aria-selected="true"] { border-bottom-color: var(--tt-issue); color: var(--tt-text); }
+
+/* ---------- 기록 트랙: 행 이름을 막대 위에 얹어 폭을 다 쓴다 ---------- */
+.tt, .tt-premiere, .tt-deuxieme { --tt-row: 52px; --tt-font: 12px; }
+.tt-ruler {
+	position: sticky;
+	top: calc(var(--m-video-h) + var(--m-bar-h));
+	z-index: 1018;
+	height: var(--m-ruler-h);
+	background: var(--tt-surface);
+	border-bottom: 1px solid var(--tt-border);
+}
+.tt-tick { top: 7px; }
+.tt-body { display: block; }
+.tt-labels { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.tt-label-issue, .tt-lane-issue { display: none; }
+.tt-label { align-items: flex-start; padding: 4px 8px 0; border-bottom-color: transparent; }
+.tt-label > span { padding: 0 5px; border-radius: 3px; background: var(--tt-surface); }
+.tt-group, .tt-lane-group { height: 46px; }
+.tt-group { align-items: center; padding: 0 12px 0 8px; background: none; font-size: 13px; pointer-events: auto; }
+.tt-label.tt-group > span { background: none; }
+.tt-label.tt-group > .tt-group-name { padding: 1px 6px; background: var(--tt-surface-2); }
+.tt-group[aria-expanded="false"] { align-items: flex-start; padding-top: 5px; }
+.tt-group[aria-expanded="false"] .tt-chevron { margin-top: 7px; }
+.tt-chevron { width: 8px; height: 8px; }
+.tt-bar, .tt-premiere .tt-bar, .tt-deuxieme .tt-bar { top: 24px; bottom: 6px; min-width: 6px; border-radius: 3px; }
+.tt-sum { top: 29px; bottom: 6px; }
+
+/* 확대 단추: 트랙을 보는 동안 아래에 떠 있는다 */
+.tt-tools {
+	position: fixed;
+	bottom: calc(16px + env(safe-area-inset-bottom));
+	left: 50%;
+	z-index: 1025;
+	height: 44px;
+	padding: 0 4px;
+	transform: translateX(-50%);
+	border: 1px solid var(--tt-border);
+	border-radius: 999px;
+	background: var(--tt-surface);
+	box-shadow: 0 4px 16px rgba(0, 0, 0, .25);
+}
+.tt-zoom { width: 44px; height: 40px; border: 0; background: none; font-size: 20px; }
+.tt-zoom-text { font-size: 13px; }
+.tt-back {
+	position: fixed;
+	right: auto;
+	bottom: calc(70px + env(safe-area-inset-bottom));
+	left: 50%;
+	z-index: 1025;
+	min-height: 40px;
+	padding: 0 18px;
+	transform: translateX(-50%);
+	font-size: 13px;
+}
+.tt:not(.is-near) .tt-tools, .tt:not(.is-near) .tt-back { display: none; }
+.tt-tip { max-width: calc(100vw - 16px); }
+
+/* ---------- 사건 목록 ---------- */
+.tt[data-tab="issue"] .tt-body, .tt[data-tab="issue"] .tt-ruler, .tt[data-tab="issue"] .tt-tools { display: none; }
+.tt[data-tab="issue"] .tl-issues { display: block; }
+.tl-issues { margin: 0; padding: 0; list-style: none; background: var(--tt-surface); }
+.tl-issues li { scroll-margin-top: calc(var(--m-video-h) + var(--m-bar-h)); border-bottom: 1px solid var(--tt-line); }
+.tl-issues button {
+	display: grid;
+	grid-template-columns: 18px 68px minmax(0, 1fr);
+	gap: 8px;
+	align-items: baseline;
+	width: 100%;
+	min-height: 48px;
+	padding: 12px var(--m-pad);
+	border: 0;
+	background: none;
+	color: var(--tt-text);
+	font-size: 14px;
+	line-height: 1.5;
+	text-align: left;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.tl-issues button::before {
+	content: "\f103";
+	color: var(--tt-issue);
+	font-family: 'swf-icons';
+	font-size: 16px;
+	line-height: 1;
+	-webkit-font-smoothing: antialiased;
+}
+.tl-issues time { color: var(--tt-muted); font-family: 'Roboto Mono', monospace; font-size: 13px; }
+/* 지금 시각의 사건도 노랑 계열로만 표시한다 */
+.tl-issues li[aria-current] { box-shadow: inset 4px 0 0 var(--tt-issue); background: rgba(224, 180, 0, .14); }
+.tl-issues li[aria-current] button { font-weight: 600; }
+.tl-issues li[aria-current] time { color: var(--tt-text); }
+
+/* ---------- 창·안내문 ---------- */
+#loading-wrapper div { font-size: 2.2rem; }
+#loading-wrapper h2 { padding: 0 16px; font-size: 1.15rem; line-height: 1.6; word-break: keep-all; }
+.part3Notice div { padding: 0 18px; font-size: 1rem !important; line-height: 1.7; }
+.sw-card-lg > .card-header { padding-right: 1.1rem; padding-left: 1.1rem; }
+.sw-card-lg > .card-body { padding: 1.1rem; }
+#quelleEstLaChronologie img { width: 100% !important; }
+.sw-notice { bottom: calc(76px + env(safe-area-inset-bottom)); width: max-content; max-width: calc(100vw - 32px); }
+
+/* ---------- 가로로 든 휴대전화: 영상이 첫 화면을 채우고, 내리면 재생 줄만 남는다 ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+	:root { --m-video-h: calc(100vh - var(--m-bar-h)); }
+	.videoPlayer0Wrap { position: relative; }
+	.tt-corner, .tt-seek { top: 0; }
+	.tt-ruler { top: var(--m-bar-h); }
+	.tl-issues li { scroll-margin-top: var(--m-bar-h); }
+	.sw-video.has-sub .mainBackgroundVideo, .sw-video.has-sub .sw-video-back { width: 24%; }
+	.new-header { height: 70vh; min-height: 0; }
+}
+@supports (height: 1svh) {
+	@media (orientation: landscape) and (max-height: 500px) {
+		:root { --m-video-h: calc(100svh - var(--m-bar-h)); }
+	}
+}

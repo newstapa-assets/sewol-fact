@@ -1,0 +1,475 @@
+/* 시청각 타임라인 페이지 전용 스타일 (main.php inline <style> 이관) */
+.container, .container-lg, .container-md, .container-sm, .container-xl, .container-xxl {
+	max-width: 80vw;
+}
+.navbar-light .navbar-nav .nav-link.active, .navbar-light .navbar-nav .nav-link:focus, .navbar-light .navbar-nav .nav-link:hover {
+	color: #FF733C;
+}
+
+	.modal-body video {
+		max-width: 100%;
+	}
+	.logo-wrap { 
+		
+	}
+	.logo-wrap i {
+		font-size: 40px;
+		color: #fff;
+	}
+	.newtapa_orange {
+		color: #FF733C;
+	}
+	.nav-item {
+		position: relative;
+	}
+	.nav-item i {
+		margin-right: 3px;
+	}
+	.nav-item .badge {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		position: absolute;
+		top: 2px;
+		right: 0;
+		padding: 1px 8px;
+		background-color: #9c9c9c;
+		font-size: 11px;
+		line-height: 138%;
+		cursor: pointer;
+	}
+
+
+	.aaa{
+		width: 100%;
+		height: 100%;  
+		position: relative; 
+	}
+	.videoPlayer0Wrap {
+		border: 1px solid #000;
+	}
+	.box{
+		width: 100%;
+		height: 100%;            
+		position: absolute;
+		top: 0;
+		left: 0; 
+	} 
+	.plyr--full-ui.plyr--video .plyr__control--overlaid {
+		display: none;
+	}
+	.plyr__progress__container, button.plyr__control {
+		visibility: hidden;
+	}
+	.minioWrap {
+		position: relative;
+	}
+	.minioWrap .labelSticker {
+		position: absolute;
+		top: 15px;
+		right: 3.599999px;
+		color: #fcdf1a;
+		background-color: #606060;
+		opacity: .85;
+		padding: 5px 15px;
+		font-size: 17px;
+		z-index: 9999;
+	}
+	.minioWrap .closeMark {
+		position: absolute;
+		top: -25px;
+		right: 0;
+		line-height: 100%;
+		color: #ff733c;
+		opacity: 1;
+		z-index: 9999;
+		border-radius: 10px 10px 0 0;
+		border: 3.5px solid #fff;
+		font-size: 11px;
+		font-weight: bolder;
+		cursor: pointer;
+		padding: 5px 10px;
+		box-shadow: 0; 
+
+	}
+	.minioWrap .plyr__progress__container, .minioWrap button.plyr__control {
+		visibility: inherit;
+	}
+	.minioWrap .plyr--video {
+		border: 3.5px solid #fff;
+	}
+	.test_del_wrap1 span {
+		font-weight: bold;
+	}
+	#SWFvectorPlayerHandler {
+		/* height: 41.15rem; */
+		/* width: 103.99%; */
+		/* width: 106.99%; */
+		/* width: 577px;
+		height: 649px; */
+	}
+	.onlyInThisWrapWidth {
+		/* width: 34.2%; */
+	}
+	.onlyInThisWrapWidth swf-player, .onlyInThisWrapWidth div {
+		 
+	}
+	.currentStatusWrap {
+		padding: 15px;
+		/* border-top: solid 1px #ddd;
+		border-left: solid 1px #ddd;
+		border-right: solid 1px #ddd; */
+		border: solid 1px #ddd;
+	}
+	/* .currentStatusWrap div:nth-child(1) {
+		
+	}
+	.currentStatusWrap div:nth-child(2) {
+		text-align: center;
+	}
+	.currentStatusWrap div:nth-child(2) span {
+		font-family: 'Roboto Mono', monospace;
+		line-height: 100%;
+	}
+	.currentStatusWrap div:nth-child(2) span#dateWrap {
+		font-size: 20px;
+	}
+	.currentStatusWrap div:nth-child(2) span#timeWrap {
+		margin-left: 1rem;
+		font-size: 35px;
+	}
+	.currentStatusWrap div:nth-child(3) {
+		line-height: 230%;
+	}
+	.currentStatusWrap div:nth-child(3) span#issuesOnEventDateTimeWrap {
+		font-family: 'Roboto Mono', monospace;
+	}
+	.currentStatusWrap div:nth-child(3) span#issuesOnEventContentWrap {
+		margin-left: 1rem;
+		
+	} */
+	.currentStatusWrap span {
+		font-family: 'Roboto Mono', monospace;
+		line-height: 100%;
+	}
+	.currentStatusWrap span#dateWrap {
+		font-size: 20px;
+	}
+	.currentStatusWrap span#timeWrap {
+		margin-left: 1rem;
+		font-size: 35px;
+	}
+	.currentStatusWrap {
+		line-height: 230%;
+	}
+	.flip-clock {
+		text-align: center;
+	}
+	.flip-clock *,
+	.flip-clock *:before,
+	.flip-clock *:after {
+	  box-sizing: border-box;
+	}
+	.flip-clock__piece {
+	  display: inline-block;
+	  margin: 0 5px;
+	}
+	.flip-clock__slot {
+	  font-size: 2vw;
+	}
+	.card {
+	  display: block;
+	  position: relative;
+	  padding-bottom: 0.72em;
+	  font-size: 25px;
+	  line-height: 0.95;
+	}
+	.card__top,
+	.card__bottom,
+	.card__back::before,
+	.card__back::after {
+	  display: block;
+	  height: 18px;
+	  color: #ccc;
+	  background: #222;
+	  padding: 0.25em 0.25em;
+	  border-radius: 0.15em 0.15em 0 0;
+	  backface-visiblity: hidden;
+	  transform-style: preserve-3d;
+	  width: 1.8em;
+	  transform: translateZ(0);
+	}
+	.card__bottom {
+	  color: #FFF;
+	  position: absolute;
+	  top: 50%;
+	  left: 0;
+	  border-top: solid 1px #000;
+	  background: #393939;
+	  border-radius: 0 0 0.15em 0.15em;
+	  pointer-events: none;
+	  overflow: hidden;
+	}
+	.card__bottom::after {
+	  display: block;
+	  margin-top: -0.72em;
+	}
+	.card__back::before,
+	.card__bottom::after {
+	  content: attr(data-value);
+	}
+	.card__back {
+	  position: absolute;
+	  top: 0;
+	  height: 100%;
+	  left: 0%;
+	  pointer-events: none;
+	}
+	.card__back::before {
+	  position: relative;
+	  z-index: -1;
+	  overflow: hidden;
+	}
+	.flip .card__back::before {
+	  -webkit-animation: flipTop 0.3s cubic-bezier(0.37, 0.01, 0.94, 0.35);
+			  animation: flipTop 0.3s cubic-bezier(0.37, 0.01, 0.94, 0.35);
+	  -webkit-animation-fill-mode: both;
+			  animation-fill-mode: both;
+	  transform-origin: center bottom;
+	}
+	.flip .card__back .card__bottom {
+	  transform-origin: center top;
+	  -webkit-animation-fill-mode: both;
+			  animation-fill-mode: both;
+	  -webkit-animation: flipBottom 0.6s cubic-bezier(0.15, 0.45, 0.28, 1);
+			  animation: flipBottom 0.6s cubic-bezier(0.15, 0.45, 0.28, 1);
+	}
+	@-webkit-keyframes flipTop {
+	  0% {
+		transform: rotateX(0deg);
+		z-index: 2;
+	  }
+	  0%,
+	  99% {
+		opacity: 0.99;
+	  }
+	  100% {
+		transform: rotateX(-90deg);
+		opacity: 0;
+	  }
+	}
+	@keyframes flipTop {
+	  0% {
+		transform: rotateX(0deg);
+		z-index: 2;
+	  }
+	  0%,
+	  99% {
+		opacity: 0.99;
+	  }
+	  100% {
+		transform: rotateX(-90deg);
+		opacity: 0;
+	  }
+	}
+	@-webkit-keyframes flipBottom {
+	  0%,
+	  50% {
+		z-index: -1;
+		transform: rotateX(90deg);
+		opacity: 0;
+	  }
+	  51% {
+		opacity: 0.99;
+	  }
+	  100% {
+		opacity: 0.99;
+		transform: rotateX(0deg);
+		z-index: 5;
+	  }
+	}
+	@keyframes flipBottom {
+	  0%,
+	  50% {
+		z-index: -1;
+		transform: rotateX(90deg);
+		opacity: 0;
+	  }
+	  51% {
+		opacity: 0.99;
+	  }
+	  100% {
+		opacity: 0.99;
+		transform: rotateX(0deg);
+		z-index: 5;
+	  }
+	}	
+	#speedCharWrap {
+		background-color: transparent !important;
+		height: 150px;
+	}
+	#speedCharWrap .speedGauge {
+		display: block;
+		margin: 0 auto;
+	}
+	#speedCharWrap .speedTick {
+		font-family: 'Roboto Mono', monospace;
+		font-size: 12px;
+		fill: rgb(28, 65, 117);
+		stroke: none;
+	}
+	#speedCharWrap .speedNumber {
+		font-family: 'Roboto Mono', monospace;
+		font-size: 19px;
+		font-weight: 900;
+		fill: #FF733C;
+	}
+	#currentLatitudeDMS, #currentLongitudeDMS {
+		font-family: 'Roboto Mono', monospace;
+		font-weight: 900;	
+	}
+	.aisSignalNotice {
+		display: none;
+		position: absolute; 
+		top: 350px;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		font-size: 2rem;
+		font-weight: bold;
+		color: #000;
+	}
+	.minioWrapChild {
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		width: 50%;
+		position: absolute;
+	}
+	.part3summaryHeader {
+		line-height: 150%;
+	}
+	
+	#quelleEstLaChronologie {
+		
+	}
+	#quelleEstLaChronologie h1 {
+		
+	}
+	#quelleEstLaChronologie p {
+		line-height: 138%;
+		font-size: 1.1rem;
+	}
+	#quelleEstLaChronologie img {
+		width: 80% !important;
+		height: auto !important;
+		display: block;
+		margin-left: auto;
+		margin-right: auto;
+		-webkit-box-shadow: 0px 0px 13px -4px #383838;
+		box-shadow: 0px 0px 13px -4px #383838;
+		border: 0.5px solid #383838; 
+		margin-bottom: 2rem;
+
+	}
+	.tooltip-inner {
+		text-align: left;
+		white-space: pre;
+		max-width: none;
+		padding: 1rem;
+	}
+	@media screen and (max-width: 1248px) {  	 
+		.card {
+			font-size: 15px;
+		}
+		.card__top, .card__bottom, .card__back::before, .card__back::after {
+			height: 11px;
+		}
+	}
+	.main_timeline_wrap_troisieme {
+		margin-bottom: 1rem;
+	}
+
+/* '시청각 타임라인은' 창의 넓은 카드 여백 */
+.sw-card-lg > .card-header {
+	padding-right: 2.75rem;
+	padding-left: 2.75rem;
+}
+.sw-card-lg > .card-body {
+	padding: 2.75rem;
+}
+/* Summary 창의 단계 목록: 왼쪽 원 아이콘과 이어지는 세로선 */
+.sw-step {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	margin-right: -.75rem;
+	margin-left: -.75rem;
+	padding-left: 0;
+	list-style: none;
+}
+.sw-step .sw-step-item {
+	display: flex;
+	flex: 0 0 100%;
+	flex-direction: column;
+	max-width: 100%;
+	margin-bottom: 2.25rem;
+	padding-right: .75rem;
+	padding-left: .75rem;
+}
+.sw-step .sw-step-content-wrapper {
+	position: relative;
+	display: flex;
+	width: 100%;
+}
+.sw-step .sw-step-icon {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 3.125rem;
+	height: 3.125rem;
+	margin-right: 1rem;
+	border-radius: 50%;
+	font-weight: 600;
+}
+/* 아이콘 아래에서 다음 단계까지 잇는 선 */
+.sw-step .sw-step-content-wrapper::before {
+	content: "";
+	position: absolute;
+	inset: 3.875rem auto -1.5rem 1.5625rem;
+	width: 2px;
+	background: var(--sw-step-line, rgba(33, 50, 91, .1));
+}
+.sw-step-icon-soft-dark {
+	color: #21325b;
+	background-color: rgba(33, 50, 91, .1);
+}
+.sw-step .sw-step-content {
+	flex: 1;
+}
+.sw-step-title {
+	display: block;
+	color: #1e2022;
+	font-weight: 600;
+}
+
+/* 노란 바탕의 '시청각 타임라인은' 글자는 다크 모드에서도 어둡게 */
+.sw-nav-wrap > .navbar-nav > .badge.bg-warning { color: #212529 !important; }
+/* 좁은 PC 창: 메뉴가 한 줄에 들어가게 줄이고, 여는 단추가 없으므로 접지 않는다. 파트 메뉴와 Summary 도 겹치지 않게 한다 */
+@media (max-width: 1199.98px) {
+	#header > .container { max-width: 94vw; }
+	.sw-nav-wrap .navbar-collapse { display: flex !important; flex: 0 1 auto; width: auto; margin-left: auto; background: none; }
+	.sw-nav-wrap .navbar-nav { flex-direction: row; align-items: center; padding: 0; }
+	.sw-nav-wrap .navbar-nav .nav-item:not(:last-child) { margin-right: 0; }
+	.sw-nav-wrap .navbar-nav .nav-link { padding: 1.1rem .5rem .6rem; font-size: 14px; white-space: nowrap; }
+	.tl-media { padding-top: 0 !important; }
+}
+@media (max-width: 859.98px) {
+	.sw-nav-wrap .navbar-nav .nav-link { padding-right: .35rem; padding-left: .35rem; font-size: 13px; }
+}
+/* 첫 화면 문구가 낱말 중간에서 끊기지 않게 한다 */
+.new-header .display-3 { word-break: keep-all; }
+/* Summary·안내 창은 화면에 붙어 있는 영상·재생바(1018~1030)보다 위에 뜬다 */
+.modal { z-index: 1100; }
+.modal-backdrop { z-index: 1095; }
+.sw-video { isolation: isolate; }

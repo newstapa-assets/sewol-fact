@@ -1,0 +1,346 @@
+/*
+ * blog.newstapa.org/sewol/ 페이지 스타일.
+ * 뉴스타파가 이 페이지 화면을 보고 새로 작성했다. Bootstrap 3.1.1 과 FullCalendar 2.0.2 원본 CSS 위에 얹는다.
+ */
+
+/* ---------- 기본 ---------- */
+body {
+  font-family: "Apple SD Gothic Neo", NanumGothic, "Malgun Gothic", Gulim;
+  color: #626262;
+}
+
+section {
+  position: relative;
+  z-index: 10;
+  min-height: 400px;
+  padding: 80px 0;
+  background: #fff;
+}
+
+/* ---------- 상단 고정 메뉴: 맨 위에서는 숨어 있다가 내리면 나타난다 ---------- */
+#sws-topnav {
+  padding: 10px 0;
+  border-bottom: 0;
+  background: #fff;
+  box-shadow: 0 1px 9px rgba(0, 0, 0, .1);
+  opacity: 0;
+  transition: all .3s;
+}
+#sws-topnav.sws-scrolled {
+  padding: 0;
+  opacity: 1;
+}
+#sws-topnav .navbar-nav > li > a {
+  font-weight: 500;
+  text-transform: uppercase;
+}
+#sws-topnav .navbar-nav > li.active > a,
+#sws-topnav .navbar-nav > li.active > a:hover,
+#sws-topnav .navbar-nav > li.active > a:focus {
+  color: #fff;
+  background: #021b6e;
+}
+
+/* ---------- 고정 제목과 배경 영상 ---------- */
+.sws-banner {
+  padding: 170px 0;
+  color: #fff;
+  text-align: center;
+}
+.sws-banner h1 {
+  margin: 0;
+  color: #000;
+  font-size: 65px;
+  line-height: 1.1;
+  text-shadow: 0 0 17px #fff;
+}
+@media (max-width: 767px) {
+  .sws-banner h1 { font-size: 42px; }
+}
+div#sws-articles {
+  background: #f6f6f6;
+}
+#sws-bgvid {
+  display: block;
+  position: relative;
+  z-index: -100;
+  width: 100%;
+  min-height: 100%;
+  margin-top: -60px;
+}
+
+/* ---------- 섹션 제목 ---------- */
+.sws-title {
+  text-align: center;
+}
+.sws-title h1 {
+  font-size: 46px;
+  line-height: 1.1;
+}
+.sws-about-text {
+  color: #959595;
+  font-size: 14.5px;
+}
+.sws-title hr {
+  width: 100px;
+  border-top: 2px solid #ccc;
+}
+
+/* ---------- 뉴스타파 보도: 가운데 선을 두고 좌우로 놓이는 타임라인 ---------- */
+section#sws-articles-timeline {
+  background: #f6f6f6;
+}
+.sws-timeline {
+  position: relative;
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+.sws-timeline::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  background: #e2e2e2;
+}
+.sws-timeline > li {
+  position: relative;
+  margin-bottom: 25px;
+}
+.sws-timeline > li::before,
+.sws-timeline > li::after {
+  content: " ";
+  display: table;
+}
+.sws-timeline > li::after {
+  clear: both;
+}
+.sws-panel {
+  width: 46%;
+  padding: 15px;
+  border-radius: 5px;
+  background: #fff;
+  transition: all .3s;
+}
+.sws-panel.sws-left {
+  float: left;
+  text-align: right;
+}
+.sws-panel.sws-right {
+  float: right;
+}
+/* 패널에서 가운데 선을 가리키는 삼각형 */
+.sws-panel::before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+}
+.sws-panel.sws-left::before {
+  left: 46%;
+  border-left: 15px solid #fff;
+}
+.sws-panel.sws-right::before {
+  left: calc(54% - 15px);
+  border-right: 15px solid #fff;
+}
+/* 가운데 선 위의 점 */
+.sws-panel::after {
+  content: "";
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  border: 2px solid #e2e2e2;
+  border-radius: 50%;
+  background: #fff;
+  transition: all .3s;
+}
+.sws-panel:hover::after {
+  border-color: #428bca;
+}
+.sws-panel .sws-date {
+  display: block;
+}
+.sws-panel p {
+  color: #959595;
+  text-align: justify;
+}
+/* 타임라인 끝 표시 */
+.sws-timeline > li.sws-mark {
+  z-index: 100;
+  width: 65px;
+  height: 65px;
+  margin: 30px auto 25px;
+  border: 2px solid #e2e2e2;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 13px;
+  line-height: 60px;
+  text-align: center;
+}
+/* 스크롤해서 화면에 들어올 때 나타난다 (sewol-page.js 가 sws-hiding → sws-visible) */
+@media (min-width: 992px) {
+  .sws-timeline > li.sws-hiding { opacity: 0; }
+  .sws-timeline > li.sws-visible { opacity: 1; }
+}
+
+/* ---------- 국정조사 제출자료 (Timeliner 가 쓰는 이름) ---------- */
+.timelineContainer {
+  margin: 20px 0;
+  border-left: 2px solid #ccc;
+}
+.timelineToggle {
+  float: right;
+  white-space: nowrap;
+}
+.expandAll {
+  padding: 3px 5px;
+  border-radius: 4px;
+  color: #ccc;
+  background: #000;
+  font-size: 12px;
+  cursor: pointer;
+}
+.expandAll:hover,
+.expandAll:focus {
+  color: #ccc;
+  text-decoration: none;
+}
+.timelineMajor {
+  float: left;
+  clear: left;
+  width: 100%;
+  margin-bottom: 12px;
+}
+.timelineMajorMarker {
+  margin-top: 0;
+  padding: 4px 4px 4px 20px;
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.1;
+  cursor: pointer;
+}
+.timelineMajorMarker span {
+  padding: 3px 5px 1px;
+  border-radius: 4px;
+  color: #131313;
+  background: #ccc;
+  line-height: 1.7;
+  letter-spacing: .1em;
+}
+.timelineMinor {
+  position: relative;
+  float: left;
+  clear: left;
+  width: 100%;
+  margin: 0 12px 0 0;
+  padding: 4px 4px 4px 0;
+}
+.timelineMinor dt {
+  clear: left;
+  margin-bottom: 12px;
+  padding-left: 24px;
+  font-size: 1.3em;
+  line-height: .9em;
+}
+.timelineMinor dt a {
+  color: #999;
+  cursor: pointer;
+}
+.timelineMinor dt a.open {
+  color: #7dbadf;
+  font-size: 1.2em;
+}
+.timelineContainer br.clear {
+  clear: both;
+  font-size: 0;
+  line-height: 0;
+}
+.timelineEvent {
+  width: 100%;
+  padding-left: 24px;
+}
+.timelineEvent p {
+  float: left;
+  clear: left;
+  width: 500px;
+  margin-top: 6px;
+  line-height: 21px;
+}
+.timelineEvent .media {
+  float: right;
+  width: 300px;
+  padding-bottom: 12px;
+}
+.timelineEvent .media a {
+  color: #ab221b;
+}
+.timelineEvent .media img {
+  border: 2px solid #000;
+}
+
+/* ---------- 날짜별 상황보고서 (FullCalendar) ---------- */
+#sws-calendar {
+  margin: 40px 0;
+}
+#sws-calendar .fc-button .fc-icon {
+  margin: 0 .1em;
+  font-family: "Apple SD Gothic Neo", NanumGothic, Gulim, "Malgun Gothic";
+  font-size: 14px;
+}
+
+/* ---------- 국정조사 회의록: 4열 → 2열 → 1열 ---------- */
+#sewol-assemb_rep .container .container {
+  margin-right: 0;
+  margin-left: 0;
+}
+#sws-projects {
+  padding-left: 0;
+  list-style: none;
+}
+#sws-projects li {
+  display: block;
+  float: left;
+  width: 25%;
+  padding: 2px;
+}
+#sws-projects img {
+  width: 100%;
+}
+.sws-assembly {
+  padding: 20px;
+  color: #fff;
+  background: #000;
+  font-size: 16px;
+}
+.sws-assembly-target {
+  height: 15px; /* 한 줄 높이로 고정: 두 줄이 되면 아래 줄과 겹치지만 상자 높이는 그대로 (기존 화면과 같게) */
+  color: #b4b4b4;
+  font-size: 10px;
+}
+.sws-assembly-links {
+  text-align: right;
+}
+@media (max-width: 991px) {
+  #sws-projects li { width: 50%; }
+}
+@media (max-width: 479px) {
+  #sws-projects li { width: 100%; }
+}
+
+/* ---------- 푸터 ---------- */
+footer {
+  position: relative;
+  z-index: 10;
+  padding: 40px 0;
+  color: #fff;
+  background: #444;
+  text-align: center;
+}
